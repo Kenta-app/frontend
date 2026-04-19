@@ -1,0 +1,150 @@
+{
+  "brand": "Kenta",
+  "common": {
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "logout": "Cerrar sesión",
+    "alreadyHaveAccount": "¿Ya tienes cuenta?",
+    "noAccount": "¿No tienes cuenta?",
+    "back": "Volver",
+    "save": "Guardar Cambios",
+    "cancel": "Cancelar",
+    "publish": "Publicar",
+    "delete": "Eliminar",
+    "loading": "Cargando...",
+    "reply": "Responder"
+  },
+  "landing": {
+    "title": "Análisis Inteligente de Noticias Políticas",
+    "subtitle": "Utiliza Machine Learning y Procesamiento de Lenguaje Natural para identificar desinformación, analizar sentimientos y tomar decisiones políticas informadas.",
+    "features": {
+      "ai": { "title": "Análisis IA", "desc": "Detecta fake news automáticamente" },
+      "sentiment": { "title": "Sentimiento", "desc": "Analiza el tono y contexto de noticias" },
+      "verified": { "title": "Verificado", "desc": "Noticias checadas por expertos" },
+      "history": { "title": "Tu Historial", "desc": "Guarda y organiza tus noticias" }
+    },
+    "start": "Comenzar ahora",
+    "loginCta": "¿Ya tienes cuenta? Inicia sesión"
+  },
+  "auth": {
+    "login": {
+      "welcome": "Bienvenido",
+      "subtitle": "Inicia sesión para acceder a tu panel",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "remember": "Recuérdame",
+      "forgot": "¿Olvidaste tu contraseña?",
+      "submit": "Iniciar Sesión",
+      "registerHere": "¿No tienes cuenta? Regístrate aquí",
+      "emailPlaceholder": "tu@email.com"
+    },
+    "register": {
+      "title": "Crear Cuenta",
+      "subtitle": "Únete a Kenta hoy",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "confirm": "Confirmar Contraseña",
+      "passwordHint": "Mínimo 8 caracteres, con mayúsculas, números y símbolos",
+      "terms": "Acepto los",
+      "termsLink": "Términos de Servicio",
+      "and": "y la",
+      "privacyLink": "Política de Privacidad",
+      "submit": "Crear Cuenta",
+      "loginHere": "¿Ya tienes cuenta? Inicia sesión aquí",
+      "firstNamePlaceholder": "Juan",
+      "lastNamePlaceholder": "Pérez"
+    }
+  },
+  "home": {
+    "filter": "Filtrar",
+    "filters": {
+      "all": "Todas",
+      "fake": "Posibles Fake News",
+      "unreliable": "No confiable",
+      "verified": "Verificadas",
+      "negative": "Tendencia negativa",
+      "today": "Hoy"
+    },
+    "viewOriginal": "Ver noticia original",
+    "confidence": "Confianza"
+  },
+  "detail": {
+    "summaryTitle": "RESUMEN DE LA NOTICIA",
+    "useful": "Útil",
+    "notUseful": "No útil",
+    "viewOriginal": "Ver noticia original",
+    "credibility": "CREDIBILIDAD DE LA FUENTE",
+    "primarySource": "Fuente Primaria",
+    "user": "Usuario",
+    "verification": "Verificación",
+    "verified": "Verificado",
+    "history": "Historial",
+    "trustedPosts": "{pct}% confiable ({count} post)",
+    "relatedTopics": "TEMAS RELACIONADOS",
+    "commentsTitle": "COMENTARIOS ({count})",
+    "yourComment": "Tu comentario",
+    "commentPlaceholder": "¿Qué piensas sobre esta noticia? Comparte tu análisis..."
+  },
+  "profile": {
+    "editProfile": "Editar Perfil",
+    "settings": "Configuración",
+    "savedNews": "Mis Noticias Guardadas",
+    "savedNewsCount": "{count} noticias marcadas como útiles"
+  },
+  "editProfile": {
+    "title": "Editar Perfil",
+    "subtitle": "Actualiza tu información personal",
+    "personalInfo": "INFORMACIÓN PERSONAL",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "email": "Correo electrónico",
+    "emailHint": "Este es el correo que usas para iniciar sesión",
+    "username": "Nombre de usuario",
+    "usernameHint": "Solo letras, números y guiones. Entre 3 y 20 caracteres",
+    "birthDate": "Fecha de nacimiento",
+    "gender": "Género"
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Personaliza tu experiencia en Kenta",
+    "appearance": "APARIENCIA",
+    "darkMode": "Tema Oscuro",
+    "darkModeDesc": "Activa el modo oscuro para mejor visualización nocturna",
+    "changePassword": "Cambiar Contraseña",
+    "changePasswordDesc": "Actualiza tu contraseña regularmente",
+    "change": "Cambiar",
+    "content": "PREFERENCIAS DE CONTENIDO",
+    "language": "Lenguaje",
+    "languageDesc": "Selecciona tu idioma preferido",
+    "account": "CUENTA",
+    "deleteAccount": "Eliminar Cuenta Permanentemente",
+    "deleteAccountDesc": "Esta acción es irreversible",
+    "languages": { "es": "Español", "en": "Inglés" }
+  },
+  "badges": {
+    "possibleFake": "Possible fake news",
+    "unreliable": "No del todo confiable",
+    "trusted": "Confiable",
+    "negativeSentiment": "Sentimiento negativo",
+    "neutralSentiment": "Sentimiento neutro",
+    "positiveSentiment": "Sentimiento positivo",
+    "electoralControversy": "Controversia electoral",
+    "disinformation": "Desinformación",
+    "congress": "Congreso",
+    "elections": "Elecciones",
+    "fakeNews": "Fake news",
+    "fake": "Falsa",
+    "verified": "Verificada",
+    "partialVerified": "Parcialmente verificada"
+  },
+  "time": {
+    "hoursAgo": "hace {n} horas",
+    "hourAgo": "hace 1 hora",
+    "minutesAgo": "hace {n} minutos",
+    "daysAgo": "hace {n} días",
+    "weekAgo": "hace 1 semana",
+    "weeksAgo": "hace {n} semanas"
+  }
+}
