@@ -1,0 +1,12 @@
+import Navbar from './Navbar';
+
+export default function Layout({ children, showBack = false, navVariant = 'default', maxWidth = 'max-w-6xl' }) {
+    return (
+        <div className="min-h-screen flex flex-col">
+            <Navbar showBack={showBack} variant={navVariant} />
+            <main className={`flex-1 w-full ${maxWidth} mx-auto px-4 md:px-6 py-6 md:py-10`}>
+                {children}
+            </main>
+        </div>
+    );
+}
