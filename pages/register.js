@@ -15,6 +15,7 @@ export default function RegisterPage() {
     const [form, setForm] = useState({
         firstName: '',
         lastName: '',
+        username: '',
         email: '',
         password: '',
         confirm: '',
@@ -81,6 +82,14 @@ export default function RegisterPage() {
                             placeholder="tu@email.com"
                             value={form.email}
                             onChange={(e) => setForm({ ...form, email: e.target.value })}
+                            required
+                        />
+                        <Input
+                            label={t('editProfile.username')}
+                            name="username"
+                            placeholder={t('editProfile.usernameHint')}
+                            value={form.username}
+                            onChange={(e) => setForm({ ...form, username: e.target.value })}
                             required
                         />
                         <Input

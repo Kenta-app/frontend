@@ -7,7 +7,7 @@ import { useI18n } from '../../context/I18nContext';
 
 export default function Navbar({ showBack = false, variant = 'default' }) {
     const router = useRouter();
-    const { user, logout } = useAuth();
+    const { user, logout, isModerator } = useAuth();
     const { t } = useI18n();
 
     return (
@@ -35,6 +35,13 @@ export default function Navbar({ showBack = false, variant = 'default' }) {
                 <div className="flex items-center gap-2">
                     {user ? (
                         <>
+                            {isModerator && (
+                                <Link href="/admin">
+                                    <Button variant="outline" size="sm">
+                                        {t('admin.nav')}
+                                    </Button>
+                                </Link>
+                            )}
                             <Link href="/profile" aria-label="Profile">
                                 <Avatar initials={user.initials || 'JP'} size="sm" />
                             </Link>

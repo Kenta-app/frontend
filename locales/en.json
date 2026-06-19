@@ -68,7 +68,11 @@
       "today": "Today"
     },
     "viewOriginal": "View original source",
-    "confidence": "Confidence"
+    "confidence": "Confidence",
+    "noResults": "No news for this filter",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "pageOf": "Page {page} of {total}"
   },
   "detail": {
     "summaryTitle": "NEWS SUMMARY",
@@ -77,15 +81,16 @@
     "viewOriginal": "View original source",
     "credibility": "SOURCE CREDIBILITY",
     "primarySource": "Primary Source",
-    "user": "User",
-    "verification": "Verification",
-    "verified": "Verified",
-    "history": "History",
-    "trustedPosts": "{pct}% trusted ({count} posts)",
+    "fakeScore": "Fake news score",
+    "sentiment": "Sentiment",
+    "highRisk": "High risk",
     "relatedTopics": "RELATED TOPICS",
-    "commentsTitle": "COMMENTS ({count})",
-    "yourComment": "Your comment",
-    "commentPlaceholder": "What do you think about this news? Share your analysis..."
+    "regenerateSources": "Regenerate",
+    "sourcesLoading": "Searching verification sources...",
+    "sourcesUnavailable": "Evidence unavailable at this time",
+    "noSources": "No journalistic sources found",
+    "notFound": "News not found",
+    "loginRequired": "Sign in to react to this news"
   },
   "profile": {
     "editProfile": "Edit Profile",
@@ -146,5 +151,50 @@
     "daysAgo": "{n} days ago",
     "weekAgo": "1 week ago",
     "weeksAgo": "{n} weeks ago"
+  },
+  "admin": {
+    "nav": "Admin",
+    "title": "Admin panel",
+    "subtitle": "Manage sources, pipeline, ML and justifications",
+    "healthStatus": "Status",
+    "classifierReady": "Classifier ready",
+    "schedulerEnabled": "Scheduler enabled",
+    "sections": {
+      "sources": "Sources",
+      "sourcesDesc": "Register new news sources",
+      "pipeline": "Pipeline",
+      "pipelineDesc": "Run ingestion and reprocessing",
+      "ml": "Machine Learning",
+      "mlDesc": "Test ML analysis and prediction",
+      "justifications": "Justifications",
+      "justificationsDesc": "Gemini cache and manual generation"
+    },
+    "sourceName": "Name",
+    "baseUrl": "Base URL",
+    "sourceType": "Type",
+    "parserKey": "Parser key",
+    "sourceAccount": "Account (optional)",
+    "createSource": "Create source",
+    "sourceCreated": "Source created",
+    "runIngestion": "Run ingestion",
+    "ingestionTitle": "Ingestion — source #{id}",
+    "titleCol": "Title",
+    "status": "Status",
+    "noItems": "No results",
+    "runPipeline": "Run pipeline",
+    "reprocess": "Reprocess raw news",
+    "refreshNews": "Refresh news",
+    "sourceId": "Source ID",
+    "rawNewsId": "Raw news ID",
+    "newsId": "News ID",
+    "mlTitle": "Title",
+    "mlContent": "Content",
+    "mlText": "Text",
+    "analyze": "Analyze",
+    "predict": "Predict",
+    "generateJustification": "Generate justification",
+    "predictionId": "Prediction ID",
+    "predictionIdOptional": "Prediction ID (empty = clear all)",
+    "clearCache": "Clear cache"
   }
 }

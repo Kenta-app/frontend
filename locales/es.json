@@ -68,7 +68,11 @@
       "today": "Hoy"
     },
     "viewOriginal": "Ver noticia original",
-    "confidence": "Confianza"
+    "confidence": "Confianza",
+    "noResults": "No hay noticias para este filtro",
+    "prevPage": "Anterior",
+    "nextPage": "Siguiente",
+    "pageOf": "Página {page} de {total}"
   },
   "detail": {
     "summaryTitle": "RESUMEN DE LA NOTICIA",
@@ -77,15 +81,16 @@
     "viewOriginal": "Ver noticia original",
     "credibility": "CREDIBILIDAD DE LA FUENTE",
     "primarySource": "Fuente Primaria",
-    "user": "Usuario",
-    "verification": "Verificación",
-    "verified": "Verificado",
-    "history": "Historial",
-    "trustedPosts": "{pct}% confiable ({count} post)",
+    "fakeScore": "Puntuación fake news",
+    "sentiment": "Sentimiento",
+    "highRisk": "Alto riesgo",
     "relatedTopics": "TEMAS RELACIONADOS",
-    "commentsTitle": "COMENTARIOS ({count})",
-    "yourComment": "Tu comentario",
-    "commentPlaceholder": "¿Qué piensas sobre esta noticia? Comparte tu análisis..."
+    "regenerateSources": "Regenerar",
+    "sourcesLoading": "Buscando fuentes de verificación...",
+    "sourcesUnavailable": "Evidencia no disponible en este momento",
+    "noSources": "No se encontraron fuentes periodísticas",
+    "notFound": "Noticia no encontrada",
+    "loginRequired": "Inicia sesión para reaccionar a esta noticia"
   },
   "profile": {
     "editProfile": "Editar Perfil",
@@ -146,5 +151,50 @@
     "daysAgo": "hace {n} días",
     "weekAgo": "hace 1 semana",
     "weeksAgo": "hace {n} semanas"
+  },
+  "admin": {
+    "nav": "Admin",
+    "title": "Panel de administración",
+    "subtitle": "Gestiona fuentes, pipeline, ML y justificaciones",
+    "healthStatus": "Estado",
+    "classifierReady": "Clasificador listo",
+    "schedulerEnabled": "Scheduler activo",
+    "sections": {
+      "sources": "Fuentes",
+      "sourcesDesc": "Registrar nuevas fuentes de noticias",
+      "pipeline": "Pipeline",
+      "pipelineDesc": "Ejecutar ingesta y reprocesamiento",
+      "ml": "Machine Learning",
+      "mlDesc": "Probar análisis y predicción ML",
+      "justifications": "Justificaciones",
+      "justificationsDesc": "Caché Gemini y generación manual"
+    },
+    "sourceName": "Nombre",
+    "baseUrl": "URL base",
+    "sourceType": "Tipo",
+    "parserKey": "Parser key",
+    "sourceAccount": "Cuenta (opcional)",
+    "createSource": "Crear fuente",
+    "sourceCreated": "Fuente creada",
+    "runIngestion": "Ejecutar ingesta",
+    "ingestionTitle": "Ingesta — fuente #{id}",
+    "titleCol": "Título",
+    "status": "Estado",
+    "noItems": "Sin resultados",
+    "runPipeline": "Ejecutar pipeline",
+    "reprocess": "Reprocesar raw news",
+    "refreshNews": "Refrescar noticia",
+    "sourceId": "ID de fuente",
+    "rawNewsId": "ID raw news",
+    "newsId": "ID noticia",
+    "mlTitle": "Título",
+    "mlContent": "Contenido",
+    "mlText": "Texto",
+    "analyze": "Analizar",
+    "predict": "Predecir",
+    "generateJustification": "Generar justificación",
+    "predictionId": "ID de predicción",
+    "predictionIdOptional": "ID de predicción (vacío = limpiar todo)",
+    "clearCache": "Limpiar caché"
   }
 }
