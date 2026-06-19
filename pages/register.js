@@ -13,8 +13,6 @@ export default function RegisterPage() {
     const { register } = useAuth();
     const router = useRouter();
     const [form, setForm] = useState({
-        firstName: '',
-        lastName: '',
         username: '',
         email: '',
         password: '',
@@ -28,13 +26,17 @@ export default function RegisterPage() {
         e.preventDefault();
         setError(null);
         if (form.password !== form.confirm) {
-            setError('Passwords do not match');
+            setError(t('auth.register.passwordMismatch'));
             return;
         }
         if (!form.acceptedTerms) return;
         setLoading(true);
         try {
-            await register(form);
+            await register({
+                username: form.username,
+                email: form.email,
+                password: form.password,
+            });
             router.push('/home');
         } catch (err) {
             setError(err?.message || 'Error');
@@ -57,24 +59,14 @@ export default function RegisterPage() {
                         {t('auth.register.subtitle')}
                     </p>
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Input
-                                label={t('auth.register.firstName')}
-                                name="firstName"
-                                placeholder={t('auth.register.firstNamePlaceholder')}
-                                value={form.firstName}
-                                onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-                                required
-                            />
-                            <Input
-                                label={t('auth.register.lastName')}
-                                name="lastName"
-                                placeholder={t('auth.register.lastNamePlaceholder')}
-                                value={form.lastName}
-                                onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                                required
-                            />
-                        </div>
+                        <Input
+                            label={t('editProfile.username')}
+                            name="username"
+                            placeholder={t('editProfile.usernameHint')}
+                            value={form.username}
+                            onChange={(e) => setForm({ ...form, username: e.target.value })}
+                            required
+                        />
                         <Input
                             label={t('auth.register.email')}
                             type="email"
@@ -82,14 +74,6 @@ export default function RegisterPage() {
                             placeholder="tu@email.com"
                             value={form.email}
                             onChange={(e) => setForm({ ...form, email: e.target.value })}
-                            required
-                        />
-                        <Input
-                            label={t('editProfile.username')}
-                            name="username"
-                            placeholder={t('editProfile.usernameHint')}
-                            value={form.username}
-                            onChange={(e) => setForm({ ...form, username: e.target.value })}
                             required
                         />
                         <Input
