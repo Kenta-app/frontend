@@ -6,6 +6,7 @@ import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { useAuth } from '../context/AuthContext';
+import { getPostAuthPath } from '../lib/mappers/user';
 import { useI18n } from '../context/I18nContext';
 
 export default function RegisterPage() {
@@ -32,12 +33,12 @@ export default function RegisterPage() {
         if (!form.acceptedTerms) return;
         setLoading(true);
         try {
-            await register({
+            const user = await register({
                 username: form.username,
                 email: form.email,
                 password: form.password,
             });
-            router.push('/home');
+            router.push(getPostAuthPath(user));
         } catch (err) {
             setError(err?.message || 'Error');
         } finally {

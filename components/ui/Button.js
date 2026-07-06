@@ -12,6 +12,8 @@ const VARIANTS = {
     danger: 'bg-danger text-white hover:bg-red-600',
     dangerOutline:
         'bg-white text-danger border border-danger/40 hover:bg-red-50 dark:bg-surface-dark',
+    success:
+        'bg-success text-white hover:bg-green-600 active:bg-green-700 shadow-sm',
 };
 
 const SIZES = {

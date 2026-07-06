@@ -73,12 +73,28 @@
     "noResults": "No news for this filter",
     "prevPage": "Previous",
     "nextPage": "Next",
-    "pageOf": "Page {page} of {total}"
+    "pageOf": "Page {page} of {total}",
+    "search": {
+      "title": "Search by title",
+      "titlePlaceholder": "News title...",
+      "source": "Source",
+      "sourceAll": "All sources",
+      "sourcePlaceholder": "E.g. RPP Noticias, El Comercio...",
+      "time": "Time",
+      "timeAll": "Any date",
+      "timeToday": "Today",
+      "timeWeek": "Past week",
+      "timeMonth": "Past month",
+      "clear": "Clear search"
+    }
   },
   "detail": {
     "summaryTitle": "NEWS SUMMARY",
     "useful": "Useful",
     "notUseful": "Not useful",
+    "save": "Save article",
+    "saved": "Saved",
+    "loginToSave": "Sign in to save articles",
     "viewOriginal": "View original source",
     "credibility": "SOURCE CREDIBILITY",
     "primarySource": "Primary Source",
@@ -97,7 +113,9 @@
     "editProfile": "Edit Profile",
     "settings": "Settings",
     "savedNews": "My Saved News",
-    "savedNewsCount": "{count} news marked as useful"
+    "savedNewsCount": "{count} saved articles",
+    "noSavedNews": "You haven't saved any articles yet",
+    "removeSaved": "Remove"
   },
   "editProfile": {
     "title": "Edit Profile",
@@ -171,7 +189,9 @@
       "ml": "Machine Learning",
       "mlDesc": "Test ML analysis and prediction",
       "justifications": "Justifications",
-      "justificationsDesc": "Gemini cache and manual generation"
+      "justificationsDesc": "Gemini cache and manual generation",
+      "analytics": "Analytics",
+      "analyticsDesc": "Engagement and app usage metrics"
     },
     "sourceName": "Name",
     "baseUrl": "Base URL",
@@ -199,6 +219,29 @@
     "generateJustification": "Generate justification",
     "predictionId": "Prediction ID",
     "predictionIdOptional": "Prediction ID (empty = clear all)",
-    "clearCache": "Clear cache"
+    "clearCache": "Clear cache",
+    "analytics": {
+      "nav": "Metrics",
+      "title": "Engagement analytics",
+      "subtitle": "Views, clicks and app usage time",
+      "rangePreset": "Period",
+      "presetLastWeek": "Last week",
+      "presetLastMonth": "Last month",
+      "presetLast3Months": "Last 3 months",
+      "presetYear": "Year",
+      "selectedYear": "Year",
+      "apply": "Apply filters",
+      "loading": "Loading…",
+      "totalViews": "Views",
+      "totalClicks": "External clicks",
+      "totalDetailClicks": "Detail clicks",
+      "avgTimeSpent": "Avg. reading time",
+      "groupBy": "Group by",
+      "groupByWeek": "Week",
+      "groupByMonth": "Month",
+      "groupByYear": "Year",
+      "chartOverTime": "Activity by period",
+      "chartTrend": "Views and clicks trend"
+    }
   }
 }

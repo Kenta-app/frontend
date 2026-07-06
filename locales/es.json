@@ -73,12 +73,28 @@
     "noResults": "No hay noticias para este filtro",
     "prevPage": "Anterior",
     "nextPage": "Siguiente",
-    "pageOf": "Página {page} de {total}"
+    "pageOf": "Página {page} de {total}",
+    "search": {
+      "title": "Buscar por título",
+      "titlePlaceholder": "Nombre de la noticia...",
+      "source": "Fuente",
+      "sourceAll": "Todas las fuentes",
+      "sourcePlaceholder": "Ej. RPP Noticias, El Comercio...",
+      "time": "Tiempo",
+      "timeAll": "Cualquier fecha",
+      "timeToday": "Hoy",
+      "timeWeek": "Última semana",
+      "timeMonth": "Último mes",
+      "clear": "Limpiar búsqueda"
+    }
   },
   "detail": {
     "summaryTitle": "RESUMEN DE LA NOTICIA",
     "useful": "Útil",
     "notUseful": "No útil",
+    "save": "Guardar noticia",
+    "saved": "Guardada",
+    "loginToSave": "Inicia sesión para guardar noticias",
     "viewOriginal": "Ver noticia original",
     "credibility": "CREDIBILIDAD DE LA FUENTE",
     "primarySource": "Fuente Primaria",
@@ -97,7 +113,9 @@
     "editProfile": "Editar Perfil",
     "settings": "Configuración",
     "savedNews": "Mis Noticias Guardadas",
-    "savedNewsCount": "{count} noticias marcadas como útiles"
+    "savedNewsCount": "{count} noticias guardadas",
+    "noSavedNews": "Aún no has guardado ninguna noticia",
+    "removeSaved": "Quitar"
   },
   "editProfile": {
     "title": "Editar Perfil",
@@ -171,7 +189,9 @@
       "ml": "Machine Learning",
       "mlDesc": "Probar análisis y predicción ML",
       "justifications": "Justificaciones",
-      "justificationsDesc": "Caché Gemini y generación manual"
+      "justificationsDesc": "Caché Gemini y generación manual",
+      "analytics": "Análisis",
+      "analyticsDesc": "Métricas de engagement y uso de la app"
     },
     "sourceName": "Nombre",
     "baseUrl": "URL base",
@@ -199,6 +219,29 @@
     "generateJustification": "Generar justificación",
     "predictionId": "ID de predicción",
     "predictionIdOptional": "ID de predicción (vacío = limpiar todo)",
-    "clearCache": "Limpiar caché"
+    "clearCache": "Limpiar caché",
+    "analytics": {
+      "nav": "Métricas",
+      "title": "Análisis de interacción",
+      "subtitle": "Vistas, clics y tiempo de uso",
+      "rangePreset": "Período",
+      "presetLastWeek": "Última semana",
+      "presetLastMonth": "Último mes",
+      "presetLast3Months": "Últimos 3 meses",
+      "presetYear": "Año",
+      "selectedYear": "Año",
+      "apply": "Aplicar filtros",
+      "loading": "Cargando…",
+      "totalViews": "Vistas",
+      "totalClicks": "Clics externos",
+      "totalDetailClicks": "Clics en detalle",
+      "avgTimeSpent": "Tiempo medio de lectura",
+      "groupBy": "Agrupar por",
+      "groupByWeek": "Semana",
+      "groupByMonth": "Mes",
+      "groupByYear": "Año",
+      "chartOverTime": "Actividad por período",
+      "chartTrend": "Tendencia de vistas y clics"
+    }
   }
 }

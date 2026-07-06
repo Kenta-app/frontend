@@ -61,6 +61,79 @@ a {
         border-color: #6B5BDB;
     }
 
+    .k-select {
+        @apply w-full rounded-xl pl-4 pr-11 py-3 text-sm font-medium outline-none transition-all duration-200 appearance-none cursor-pointer;
+        background-color: var(--color-bg);
+        border: 1px solid var(--color-border);
+        color: var(--color-ink);
+        background-image: none;
+    }
+
+    .k-select:hover {
+        border-color: #9384DC;
+        background-color: var(--color-surface);
+        box-shadow: 0 1px 3px rgba(107, 91, 219, 0.08);
+    }
+
+    .k-select:focus {
+        @apply ring-2 ring-primary/25;
+        border-color: #6B5BDB;
+        background-color: var(--color-surface);
+        box-shadow: 0 0 0 3px rgba(107, 91, 219, 0.12);
+    }
+
+    .k-select-trigger {
+        @apply rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all duration-200 cursor-pointer;
+        background-color: var(--color-bg);
+        border: 1px solid var(--color-border);
+        color: var(--color-ink);
+    }
+
+    .k-select-trigger:hover {
+        border-color: #9384DC;
+        background-color: var(--color-surface);
+        box-shadow: 0 1px 3px rgba(107, 91, 219, 0.08);
+    }
+
+    .k-select-trigger-open,
+    .k-select-trigger:focus-visible {
+        @apply ring-2 ring-primary/25;
+        border-color: #6B5BDB;
+        background-color: var(--color-surface);
+        box-shadow: 0 0 0 3px rgba(107, 91, 219, 0.12);
+    }
+
+    .k-select-menu {
+        @apply rounded-xl py-1.5 shadow-card;
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+    }
+
+    .k-select-option {
+        @apply px-4 py-2.5 text-sm font-medium transition-colors duration-150;
+        color: var(--color-ink);
+    }
+
+    .k-select-option:hover {
+        background-color: #F4F2FB;
+        color: #6B5BDB;
+    }
+
+    .dark .k-select-option:hover {
+        background-color: rgba(107, 91, 219, 0.15);
+        color: #B5A8E5;
+    }
+
+    .k-select-option-active {
+        background-color: #6B5BDB;
+        color: #FFFFFF;
+    }
+
+    .k-select-option-active:hover {
+        background-color: #5A49C4;
+        color: #FFFFFF;
+    }
+
     .k-label {
         @apply text-xs font-semibold uppercase tracking-wide;
         color: var(--color-ink);

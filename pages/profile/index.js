@@ -1,68 +1,63 @@
+// perfil de usuario — ruta /profile
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import clsx from 'clsx';
 import Layout from '../../components/layout/Layout';
 import Avatar from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
-import ConfidenceBar, { confidenceTone } from '../../components/ui/ConfidenceBar';
 import { getSavedNews, deleteSavedNews } from '../../services/api';
+import { getCredibilityBadge, getSentimentBadge } from '../../lib/mappers/news';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../context/I18nContext';
 import { formatRelativeTime } from '../../lib/time';
-
-const ICONS = { check: '✓', warning: '⚠', chart: '📊', balance: '⚖', x: '✕' };
-
-function badgeForKey(key, t) {
-    switch (key) {
-        case 'verified':
-            return { tone: 'success', label: t('badges.verified') };
-        case 'trusted':
-            return { tone: 'success', label: `${t('badges.trusted')} 88%` };
-        case 'trusted85':
-            return { tone: 'success', label: `${t('badges.trusted')} 85%` };
-        case 'unreliable':
-            return { tone: 'warning', label: t('badges.unreliable') };
-        case 'partialVerified':
-            return { tone: 'warning', label: `${t('badges.partialVerified')} 61%` };
-        case 'fakeNews':
-            return { tone: 'danger', label: t('badges.fakeNews') };
-        case 'fake':
-            return { tone: 'danger', label: `${t('badges.fake')} 87%` };
-        default:
-            return { tone: 'neutral', label: key };
-    }
-}
+import { trackNewsDetailClick } from '../../lib/trackNewsDetailClick';
 
 export default function ProfilePage() {
     const router = useRouter();
-    const { user, loading: authLoading } = useAuth();
+    const { user, loading: authLoading, getUserId } = useAuth();
     const i18n = useI18n();
     const { t } = i18n;
     const [saved, setSaved] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
         if (!authLoading && !user) router.replace('/login');
     }, [authLoading, user, router]);
 
     useEffect(() => {
+        if (!user) return undefined;
         let mounted = true;
-        getSavedNews().then((data) => {
-            if (mounted) {
-                setSaved(data);
-                setLoading(false);
-            }
-        });
+        setLoading(true);
+        setError(null);
+        getSavedNews(getUserId())
+            .then((data) => {
+                if (mounted) {
+                    setSaved(data);
+                    setLoading(false);
+                }
+            })
+            .catch((err) => {
+                if (mounted) {
+                    setError(err?.message || 'Error');
+                    setLoading(false);
+                }
+            });
         return () => {
             mounted = false;
         };
-    }, []);
+    }, [user, getUserId]);
 
-    const handleDelete = async (id) => {
-        await deleteSavedNews(id);
-        setSaved((prev) => prev.filter((n) => n.id !== id));
+    const handleDelete = async (newsId) => {
+        try {
+            await deleteSavedNews(newsId, getUserId());
+            setSaved((prev) => prev.filter((n) => n.newsId !== newsId));
+        } catch (err) {
+            setError(err?.message);
+        }
     };
 
     if (!user) return null;
@@ -93,59 +88,61 @@ export default function ProfilePage() {
 
             <h2 className="text-xl font-bold mb-1">{t('profile.savedNews')}</h2>
             <p className="text-sm text-[color:var(--color-ink-soft)] mb-4">
-                {t('profile.savedNewsCount', { count: saved.length || user.savedCount })}
+                {t('profile.savedNewsCount', { count: saved.length })}
             </p>
+
+            {error && <p className="text-danger text-sm mb-4">{error}</p>}
 
             {loading ? (
                 <p className="text-[color:var(--color-ink-mute)]">{t('common.loading')}</p>
+            ) : saved.length === 0 ? (
+                <p className="text-[color:var(--color-ink-mute)]">{t('profile.noSavedNews')}</p>
             ) : (
                 <ul className="flex flex-col gap-3">
                     {saved.map((n) => {
-                        const tone = confidenceTone(n.confidence);
-                        const border = {
-                            success: 'border-l-success',
-                            warning: 'border-l-warning',
-                            danger: 'border-l-danger',
-                        }[tone];
+                        const cred = getCredibilityBadge(n, t);
+                        const sent = getSentimentBadge(n, t);
+                        const borderTone = {
+                            fake: 'border-l-danger',
+                            unreliable: 'border-l-warning',
+                            trusted: 'border-l-success',
+                        }[n.credibility] || 'border-l-success';
+
                         return (
                             <li
-                                key={n.id}
+                                key={n.favoriteId || n.id}
                                 className={clsx(
                                     'k-card border-l-4 p-4 flex flex-col md:flex-row md:items-center gap-4',
-                                    border
+                                    borderTone
                                 )}
                             >
-                                <div className="w-14 h-14 rounded-xl bg-[color:var(--color-bg)] flex items-center justify-center text-2xl shrink-0">
-                                    {ICONS[n.icon] || '•'}
-                                </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 text-xs text-[color:var(--color-ink-mute)] mb-1">
                                         <span className="font-semibold tracking-wide">{n.source}</span>
                                         <span>·</span>
                                         <span>{formatRelativeTime(n.time, i18n)}</span>
                                     </div>
-                                    <h3 className="font-bold mb-2">{n.title}</h3>
+                                    <Link
+                                        href={`/news/${n.id}`}
+                                        className="block group"
+                                        onClick={() => trackNewsDetailClick(n.newsId ?? n.id, getUserId())}
+                                    >
+                                        <h3 className="font-bold mb-2 group-hover:text-primary transition">
+                                            {n.title}
+                                        </h3>
+                                    </Link>
                                     <div className="flex flex-wrap gap-2">
-                                        {n.badges.map((b) => {
-                                            const bd = badgeForKey(b, t);
-                                            return (
-                                                <Badge key={b} tone={bd.tone}>
-                                                    {bd.label}
-                                                </Badge>
-                                            );
-                                        })}
+                                        <Badge tone={cred.tone} dot>{cred.label}</Badge>
+                                        <Badge tone={sent.tone}>{sent.label}</Badge>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3 md:flex-col md:items-end">
-                                    <ConfidenceBar value={n.confidence} label={t('home.confidence')} />
-                                    <Button
-                                        variant="dangerOutline"
-                                        size="sm"
-                                        onClick={() => handleDelete(n.id)}
-                                    >
-                                        {t('common.delete')}
-                                    </Button>
-                                </div>
+                                <Button
+                                    variant="dangerOutline"
+                                    size="sm"
+                                    onClick={() => handleDelete(n.newsId)}
+                                >
+                                    {t('profile.removeSaved')}
+                                </Button>
                             </li>
                         );
                     })}

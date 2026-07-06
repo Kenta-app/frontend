@@ -6,6 +6,7 @@ import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { useAuth } from '../context/AuthContext';
+import { getPostAuthPath } from '../lib/mappers/user';
 import { useI18n } from '../context/I18nContext';
 
 export default function LoginPage() {
@@ -21,8 +22,8 @@ export default function LoginPage() {
         setError(null);
         setLoading(true);
         try {
-            await login({ email: form.email, password: form.password });
-            router.push('/home');
+            const user = await login({ email: form.email, password: form.password });
+            router.push(getPostAuthPath(user));
         } catch (err) {
             setError(err?.message || 'Error');
         } finally {
