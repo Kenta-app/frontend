@@ -1,7 +1,8 @@
-const API_PROXY_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:8000';
+const API_PROXY_TARGET = process.env.API_PROXY_TARGET || 'https://api.ikenta.app';
 
 module.exports = {
     reactStrictMode: true,
+    output: 'standalone',
     async rewrites() {
         return [
             {
