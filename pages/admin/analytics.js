@@ -14,7 +14,7 @@ import {
     getGroupByForPreset,
     getRangeForPreset,
 } from '../../lib/analyticsPeriods';
-import { formatDateTimeForApi, toDatetimeLocalValue } from '../../lib/time';
+import { formatUtcDateTimeForApi, parseLocalDateTime, toDatetimeLocalValue } from '../../lib/time';
 
 const RANGE_PRESETS = [
     { value: 'lastWeek', labelKey: 'presetLastWeek' },
@@ -56,9 +56,9 @@ export default function AdminAnalyticsPage() {
     const { getUserId } = useAuth();
 
     const currentYear = new Date().getFullYear();
-    const [rangePreset, setRangePreset] = useState('lastMonth');
+    const [rangePreset, setRangePreset] = useState('lastWeek');
     const [selectedYear, setSelectedYear] = useState(String(currentYear));
-    const [groupBy, setGroupBy] = useState(() => getGroupByForPreset('lastMonth'));
+    const [groupBy, setGroupBy] = useState(() => getGroupByForPreset('lastWeek'));
     const [fromLocal, setFromLocal] = useState('');
     const [toLocal, setToLocal] = useState('');
     const [data, setData] = useState(null);
@@ -99,24 +99,29 @@ export default function AdminAnalyticsPage() {
         setLoading(true);
         setError(null);
         try {
-            const fromDate = formatDateTimeForApi(new Date(fromLocal));
-            const toDate = formatDateTimeForApi(new Date(toLocal));
+            const from = parseLocalDateTime(fromLocal);
+            const to = parseLocalDateTime(toLocal);
+            to.setSeconds(59);
+            const fromDate = formatUtcDateTimeForApi(from);
+            const toDate = formatUtcDateTimeForApi(to);
             const userId = getUserId();
 
-            const [result, periodData] = await Promise.all([
-                getEngagementAnalytics({ fromDate, toDate, userId }),
-                fetchEngagementByPeriod({
-                    from: new Date(fromLocal),
-                    to: new Date(toLocal),
+            const result = await getEngagementAnalytics({ fromDate, toDate, userId });
+            setData(result);
+
+            try {
+                const periodData = await fetchEngagementByPeriod({
+                    from,
+                    to,
                     groupBy,
                     locale,
                     userId,
                     fetchAnalytics: getEngagementAnalytics,
-                }),
-            ]);
-
-            setData(result);
-            setByPeriod(periodData);
+                });
+                setByPeriod(periodData);
+            } catch {
+                setByPeriod([]);
+            }
         } catch (err) {
             setData(null);
             setByPeriod([]);
@@ -127,21 +132,30 @@ export default function AdminAnalyticsPage() {
     }, [fromLocal, toLocal, groupBy, locale, getUserId]);
 
     useEffect(() => {
-        applyRangePreset('lastMonth', String(currentYear));
+        applyRangePreset('lastWeek', String(currentYear));
     }, [applyRangePreset, currentYear]);
 
     useEffect(() => {
         if (!ready || !fromLocal || !toLocal) return;
         loadAnalytics();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ready, fromLocal, toLocal, groupBy]);
+
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') loadAnalytics();
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('focus', loadAnalytics);
+        return () => {
+            document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('focus', loadAnalytics);
+        };
+    }, [ready, fromLocal, toLocal, groupBy, loadAnalytics]);
 
     if (!ready) return null;
 
     const summary = data?.summary;
 
     return (
-        <Layout showBack>
+        <Layout>
             <Head>
                 <title>{t('admin.analytics.title')} — Kenta</title>
             </Head>

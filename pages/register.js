@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import Select from '../components/ui/Select';
 import { useAuth } from '../context/AuthContext';
 import { getPostAuthPath } from '../lib/mappers/user';
 import { useI18n } from '../context/I18nContext';
@@ -18,6 +19,8 @@ export default function RegisterPage() {
         email: '',
         password: '',
         confirm: '',
+        birthDate: '',
+        gender: '',
         acceptedTerms: false,
     });
     const [loading, setLoading] = useState(false);
@@ -30,6 +33,11 @@ export default function RegisterPage() {
             setError(t('auth.register.passwordMismatch'));
             return;
         }
+        const today = new Date().toISOString().slice(0, 10);
+        if (!form.birthDate || form.birthDate >= today) {
+            setError(t('auth.register.birthDateError'));
+            return;
+        }
         if (!form.acceptedTerms) return;
         setLoading(true);
         try {
@@ -37,6 +45,8 @@ export default function RegisterPage() {
                 username: form.username,
                 email: form.email,
                 password: form.password,
+                birthDate: form.birthDate,
+                gender: form.gender,
             });
             router.push(getPostAuthPath(user));
         } catch (err) {
@@ -68,6 +78,28 @@ export default function RegisterPage() {
                             onChange={(e) => setForm({ ...form, username: e.target.value })}
                             required
                         />
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <Input
+                                label={t('auth.register.birthDate')}
+                                type="date"
+                                name="birthDate"
+                                max={new Date(Date.now() - 86400000).toISOString().slice(0, 10)}
+                                value={form.birthDate}
+                                onChange={(e) => setForm({ ...form, birthDate: e.target.value })}
+                                required
+                            />
+                            <Select
+                                label={t('auth.register.gender')}
+                                name="gender"
+                                value={form.gender}
+                                onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                                placeholder={t('auth.register.genderPlaceholder')}
+                                options={[
+                                    { value: 'female', label: t('editProfile.genderFemale') },
+                                    { value: 'male', label: t('editProfile.genderMale') },
+                                ]}
+                            />
+                        </div>
                         <Input
                             label={t('auth.register.email')}
                             type="email"
@@ -121,7 +153,7 @@ export default function RegisterPage() {
                         <Button
                             type="submit"
                             size="lg"
-                            disabled={loading || !form.acceptedTerms}
+                            disabled={loading || !form.acceptedTerms || !form.gender}
                             className="mt-2"
                         >
                             {loading ? t('common.loading') : t('auth.register.submit')}

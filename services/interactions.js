@@ -1,6 +1,13 @@
 // interacciones de usuario — requiere header X-User-Id (auth: true)
 import { request, BASE_URL, getAuthUserId } from '../lib/apiClient';
 
+const QUEUE_PREFIX = 'kenta:interaction-queue:';
+const MAX_BATCH_SIZE = 100;
+const FLUSH_INTERVAL_MS = 30_000;
+let flushTimer = null;
+let lifecycleInitialized = false;
+let flushInProgress = false;
+
 // reacción útil (1) o no útil (-1)
 export async function postReaction({ newsId, reaction, userId }) {
     return request('/interactions/reaction', {
@@ -11,6 +18,20 @@ export async function postReaction({ newsId, reaction, userId }) {
     });
 }
 
+export async function getReaction(newsId, userId) {
+    try {
+        const data = await request(`/interactions/reaction/${newsId}`, {
+            auth: true,
+            userId,
+        });
+        const value = Number(data?.reaction ?? data?.value);
+        return value === 1 || value === -1 ? value : null;
+    } catch (err) {
+        if (err?.status === 404 || err?.status === 405) return null;
+        throw err;
+    }
+}
+
 export async function deleteReaction(newsId, userId) {
     return request(`/interactions/reaction/${newsId}`, {
         method: 'DELETE',
@@ -19,56 +40,127 @@ export async function deleteReaction(newsId, userId) {
     });
 }
 
-// tiempo de lectura en segundos
-export async function postView({ newsId, timeSpentSec, userId }) {
-    return request('/interactions/view', {
-        method: 'POST',
-        auth: true,
-        userId,
-        body: { newsId: Number(newsId), timeSpentSec },
-    });
+function queueKey(userId) {
+    return `${QUEUE_PREFIX}${userId}`;
 }
 
-// click en enlace original
-export async function postClick({ newsId, userId }) {
-    return request('/interactions/click', {
-        method: 'POST',
-        auth: true,
-        userId,
-        body: { newsId: Number(newsId) },
-    });
+function readQueue(userId) {
+    if (typeof window === 'undefined') return [];
+    try {
+        const value = JSON.parse(window.localStorage.getItem(queueKey(userId)) || '[]');
+        return Array.isArray(value) ? value : [];
+    } catch {
+        return [];
+    }
 }
 
-// click en noticia del feed para abrir detalle
-export async function postDetailClick({ newsId, userId }) {
-    return request('/interactions/detail-click', {
-        method: 'POST',
-        auth: true,
-        userId,
-        body: { newsId: Number(newsId) },
-    });
+function writeQueue(userId, events) {
+    if (typeof window === 'undefined') return;
+    try {
+        if (events.length) {
+            window.localStorage.setItem(queueKey(userId), JSON.stringify(events));
+        } else {
+            window.localStorage.removeItem(queueKey(userId));
+        }
+    } catch {
+        /* localStorage puede estar bloqueado; la interacción no debe romper la UI */
+    }
 }
 
-// tiempo de sesión en la app (segundos)
-export function postSession({ timeSpentSec, durationSec, userId }) {
+function scheduleFlush() {
+    if (typeof window === 'undefined' || flushTimer) return;
+    flushTimer = window.setTimeout(() => {
+        flushTimer = null;
+        flushInteractionQueue().catch(() => {});
+    }, FLUSH_INTERVAL_MS);
+}
+
+export function initializeInteractionQueue() {
+    if (typeof window === 'undefined' || lifecycleInitialized) return;
+    lifecycleInitialized = true;
+    const flushFinal = () => flushInteractionQueue({ keepalive: true }).catch(() => {});
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushFinal();
+    });
+    window.addEventListener('pagehide', flushFinal);
+    if (readQueue(getAuthUserId()).length) scheduleFlush();
+}
+
+export function enqueueInteraction(event, userId) {
     const uid = userId ?? getAuthUserId();
     if (!uid) return Promise.resolve();
 
+    initializeInteractionQueue();
+    const queue = readQueue(uid);
+    queue.push(event);
+    writeQueue(uid, queue);
+
+    if (queue.length >= MAX_BATCH_SIZE) {
+        return flushInteractionQueue({ userId: uid });
+    }
+    scheduleFlush();
+    return Promise.resolve();
+}
+
+export async function flushInteractionQueue({ userId, keepalive = false } = {}) {
+    const uid = userId ?? getAuthUserId();
+    if (!uid || flushInProgress) return;
+
+    const queue = readQueue(uid);
+    if (!queue.length) return;
+    const events = queue.slice(0, MAX_BATCH_SIZE);
+    flushInProgress = true;
+
+    try {
+        const response = await fetch(`${BASE_URL}/interactions/batch`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-User-Id': String(uid),
+            },
+            body: JSON.stringify({ events }),
+            keepalive,
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        writeQueue(uid, readQueue(uid).slice(events.length));
+    } finally {
+        flushInProgress = false;
+        if (readQueue(uid).length) scheduleFlush();
+    }
+}
+
+// tiempo de lectura en segundos — keepalive para que no se pierda al salir
+export function postView({ newsId, timeSpentSec, userId }) {
+    const id = Number(newsId);
+    const seconds = Number(timeSpentSec);
+    if (!Number.isFinite(id) || !Number.isFinite(seconds) || seconds < 0) {
+        return Promise.resolve();
+    }
+    return enqueueInteraction({ type: 'view', newsId: id, timeSpentSec: seconds }, userId);
+}
+
+// click en enlace original
+export function postClick({ newsId, userId }) {
+    const id = Number(newsId);
+    if (!Number.isFinite(id)) return Promise.resolve();
+    return enqueueInteraction({ type: 'click', newsId: id }, userId);
+}
+
+// click en noticia del feed para abrir detalle
+export function postDetailClick({ newsId, userId }) {
+    const id = Number(newsId);
+    if (!Number.isFinite(id)) return Promise.resolve();
+    return enqueueInteraction({ type: 'detail-click', newsId: id }, userId);
+}
+
+// tiempo de sesión en la app (segundos) — no lleva newsId
+export function postSession({ timeSpentSec, durationSec, startedAt, userId }) {
     const seconds = Number(timeSpentSec ?? durationSec);
-    if (!seconds || seconds < 1) return Promise.resolve();
+    if (!Number.isFinite(seconds) || seconds < 0) return Promise.resolve();
 
-    const url = `${BASE_URL}/interactions/session`;
-    const body = JSON.stringify({ timeSpentSec: seconds });
-
-    return fetch(url, {
-        method: 'POST',
-        headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            'X-User-Id': String(uid),
-        },
-        body,
-        keepalive: true,
-    }).catch(() => {});
+    const payload = { timeSpentSec: seconds };
+    if (startedAt) payload.startedAt = startedAt;
+    return enqueueInteraction({ type: 'session', ...payload }, userId);
 }
 

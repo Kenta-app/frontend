@@ -21,7 +21,28 @@ export async function fetchNewsById(id) {
 
 // listado de fuentes para el buscador del home
 export async function fetchSources() {
-    const data = await request('/news/sources');
-    return Array.isArray(data) ? data : [];
+    try {
+        const data = await request('/news/sources');
+        if (Array.isArray(data)) return data;
+    } catch (error) {
+        // El backend actual no expone /news/sources: FastAPI lo interpreta
+        // como /news/{news_id}. Mientras se incorpora la ruta, se derivan
+        // las fuentes del catálogo de noticias.
+        if (error?.status !== 404 && error?.status !== 422) throw error;
+    }
+
+    const data = await request('/news?page=1&pageSize=100');
+    const unique = new Map();
+    for (const item of data?.items || []) {
+        if (item.sourceId == null) continue;
+        const sourceId = Number(item.sourceId);
+        if (!unique.has(sourceId)) {
+            unique.set(sourceId, {
+                sourceId,
+                name: item.sourceName || `Fuente #${sourceId}`,
+            });
+        }
+    }
+    return [...unique.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
-
+

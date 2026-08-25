@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f0fb"/><stop offset="1" stop-color="#e6e9f5"/></linearGradient><linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9384dc"/><stop offset="1" stop-color="#5a49c4"/></linearGradient></defs>
+  <rect width="1200" height="675" fill="url(#bg)"/><circle cx="600" cy="302" r="92" fill="#fff" opacity=".72"/><rect x="553" y="255" width="94" height="94" rx="28" fill="url(#mark)"/><text x="600" y="322" text-anchor="middle" font-family="Arial,sans-serif" font-size="52" font-weight="800" fill="#fff">K</text><text x="600" y="442" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="600" fill="#6f7085">Kenta · Noticias con contexto</text>
+</svg>

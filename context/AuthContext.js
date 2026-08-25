@@ -61,8 +61,8 @@ export function AuthProvider({ children }) {
     );
 
     const register = useCallback(
-        async ({ username, email, password }) => {
-            const u = await apiRegister({ username, email, password });
+        async ({ username, email, password, birthDate, gender }) => {
+            const u = await apiRegister({ username, email, password, birthDate, gender });
             persist(u);
             return u;
         },
@@ -115,4 +115,4 @@ export function AuthProvider({ children }) {
 export function useAuth() {
     return useContext(AuthContext);
 }
-
+

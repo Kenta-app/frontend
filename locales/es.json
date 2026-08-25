@@ -1,6 +1,9 @@
 {
   "brand": "Kenta",
   "common": {
+    "navigation": "Navegación",
+    "navNews": "Noticias",
+    "navSaved": "Guardados",
     "login": "Iniciar sesión",
     "register": "Registrarse",
     "logout": "Cerrar sesión",
@@ -17,6 +20,18 @@
   "landing": {
     "title": "Análisis Inteligente de Noticias Políticas",
     "subtitle": "Utiliza Machine Learning y Procesamiento de Lenguaje Natural para identificar desinformación, analizar sentimientos y tomar decisiones políticas informadas.",
+    "eyebrow": "Inteligencia para leer mejor",
+    "heroTitle": "Entiende las noticias, no solo las leas.",
+    "accountCta": "Explorar mi cuenta",
+    "analysisLabel": "Análisis Kenta",
+    "analysisTitle": "Panorama de la noticia",
+    "highConfidence": "Alta confianza",
+    "credibility": "Credibilidad",
+    "sentiment": "Sentimiento",
+    "neutral": "Neutral",
+    "previewDescription": "Contexto, señales de confiabilidad y fuentes en una sola vista para decidir con más criterio.",
+    "featuresEyebrow": "Todo en contexto",
+    "featuresTitle": "Una lectura más informada, sin ruido",
     "features": {
       "ai": { "title": "Análisis IA", "desc": "Detecta fake news automáticamente" },
       "sentiment": { "title": "Sentimiento", "desc": "Analiza el tono y contexto de noticias" },
@@ -28,6 +43,8 @@
   },
   "auth": {
     "login": {
+      "username": "Nombre de usuario",
+      "usernamePlaceholder": "Tu nombre de usuario",
       "welcome": "Bienvenido",
       "subtitle": "Inicia sesión para acceder a tu panel",
       "email": "Correo electrónico",
@@ -39,6 +56,10 @@
       "emailPlaceholder": "tu@email.com"
     },
     "register": {
+      "birthDate": "Fecha de nacimiento",
+      "birthDateError": "La fecha de nacimiento debe ser anterior a hoy",
+      "gender": "Género",
+      "genderPlaceholder": "Selecciona una opción",
       "title": "Crear Cuenta",
       "subtitle": "Únete a Kenta hoy",
       "firstName": "Nombre",
@@ -59,6 +80,11 @@
     }
   },
   "home": {
+    "eyebrow": "Tu panorama informativo",
+    "title": "Contrasta los hechos y forma tu propia opinión.",
+    "subtitle": "Compara señales, evalúa la fuente y forma tu propia opinión.",
+    "results": "{count} resultados",
+    "emptyHint": "Prueba con otros términos o elimina los filtros activos.",
     "filter": "Filtrar",
     "filters": {
       "all": "Todas",
@@ -69,12 +95,21 @@
       "today": "Hoy"
     },
     "viewOriginal": "Ver noticia original",
+    "readAnalysis": "Leer análisis",
     "confidence": "Confianza",
     "noResults": "No hay noticias para este filtro",
     "prevPage": "Anterior",
     "nextPage": "Siguiente",
     "pageOf": "Página {page} de {total}",
     "search": {
+      "filters": "Filtros",
+      "filtersLabel": "Búsqueda y filtros de noticias",
+      "viewLabel": "Vista de noticias",
+      "listView": "Vista de lista",
+      "gridView": "Vista de cuadrícula",
+      "sectionTitle": "Encuentra una noticia",
+      "sectionSubtitle": "Busca por tema, fuente o fecha",
+      "active": "Filtros activos",
       "title": "Buscar por título",
       "titlePlaceholder": "Nombre de la noticia...",
       "source": "Fuente",
@@ -89,6 +124,10 @@
     }
   },
   "detail": {
+    "analysisLabel": "Análisis de la noticia",
+    "contextReady": "Contexto verificado por Kenta",
+    "wasUseful": "¿Este análisis te ayudó?",
+    "feedbackHint": "Tu opinión mejora Kenta",
     "summaryTitle": "RESUMEN DE LA NOTICIA",
     "useful": "Útil",
     "notUseful": "No útil",
@@ -110,6 +149,11 @@
     "loginRequired": "Inicia sesión para reaccionar a esta noticia"
   },
   "profile": {
+    "information": "Información",
+    "personalData": "Datos del perfil",
+    "account": "Mi cuenta",
+    "library": "Tu biblioteca",
+    "exploreNews": "Explorar noticias",
     "editProfile": "Editar Perfil",
     "settings": "Configuración",
     "savedNews": "Mis Noticias Guardadas",
@@ -118,6 +162,13 @@
     "removeSaved": "Quitar"
   },
   "editProfile": {
+    "profileHint": "Mantén tus datos actualizados para personalizar tu experiencia en Kenta.",
+    "identity": "Identidad",
+    "identityHint": "Cómo aparecerás dentro de la plataforma",
+    "contact": "Contacto",
+    "contactHint": "El correo asociado a tu cuenta",
+    "personalDetails": "Datos personales",
+    "personalDetailsHint": "Información opcional para completar tu perfil",
     "title": "Editar Perfil",
     "subtitle": "Actualiza tu información personal",
     "personalInfo": "INFORMACIÓN PERSONAL",
@@ -129,8 +180,15 @@
     "usernameHint": "Solo letras, números y guiones. Entre 3 y 20 caracteres",
     "birthDate": "Fecha de nacimiento",
     "gender": "Género"
+    ,"genderPlaceholder": "Selecciona una opción"
+    ,"genderFemale": "Femenino"
+    ,"genderMale": "Masculino"
   },
   "settings": {
+    "appearanceDesc": "Ajusta cómo se ve y se protege tu cuenta",
+    "contentDesc": "Personaliza el idioma de la plataforma",
+    "dangerZone": "Zona de riesgo",
+    "deleteAccountShort": "Eliminar cuenta",
     "title": "Configuración",
     "subtitle": "Personaliza tu experiencia en Kenta",
     "appearance": "APARIENCIA",
