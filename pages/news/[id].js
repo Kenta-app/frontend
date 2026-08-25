@@ -5,23 +5,56 @@ import { useRouter } from 'next/router';
 import Layout from '../../components/layout/Layout';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
+import NewsImage from '../../components/news/NewsImage';
 import {
     getNewsById,
+    getJustification,
     generateJustification,
     addFavorite,
     removeFavorite,
     checkFavorite,
     postView,
     postClick,
+    postReaction,
+    deleteReaction,
+    getReaction,
 } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../context/I18nContext';
+import { canTrackInteractions } from '../../lib/mappers/user';
 import { formatRelativeTime } from '../../lib/time';
 import {
     getCredibilityBadge,
     getSentimentBadge,
     getSentimentLabel,
 } from '../../lib/mappers/news';
+
+const autoJustificationEnabled =
+    process.env.NEXT_PUBLIC_JUSTIFICATION_AUTO_ENABLED === 'true';
+
+function reactionStorageKey(userId, newsId) {
+    return `kenta:reaction:${userId}:${newsId}`;
+}
+
+function readStoredReaction(userId, newsId) {
+    try {
+        const raw = window.localStorage.getItem(reactionStorageKey(userId, newsId));
+        const value = Number(raw);
+        return value === 1 || value === -1 ? value : null;
+    } catch {
+        return null;
+    }
+}
+
+function writeStoredReaction(userId, newsId, value) {
+    try {
+        const key = reactionStorageKey(userId, newsId);
+        if (value === 1 || value === -1) window.localStorage.setItem(key, String(value));
+        else window.localStorage.removeItem(key);
+    } catch {
+        /* noop */
+    }
+}
 
 export default function NewsDetailPage() {
     const router = useRouter();
@@ -39,9 +72,12 @@ export default function NewsDetailPage() {
     const [isFavorite, setIsFavorite] = useState(false);
     const [favoriteLoading, setFavoriteLoading] = useState(false);
     const [favoriteError, setFavoriteError] = useState(null);
+    const [reaction, setReaction] = useState(null);
+    const [reactionLoading, setReactionLoading] = useState(false);
     const mountTime = useRef(null);
+    const trackInteractions = canTrackInteractions(user);
 
-    // carga noticia + fuentes de verificación (bd o gemini si vienen vacías)
+    // carga noticia y fuentes persistidas (sin generar en cada visita)
     useEffect(() => {
         if (!id) return;
         let mounted = true;
@@ -58,21 +94,20 @@ export default function NewsDetailPage() {
                 }
                 setNews(n);
                 let resolvedSources = n.sources || [];
-                // si no hay fuentes persistidas, intenta generarlas con gemini
+                const predictionId = n.predictionId ?? n.representativeNewsProcessedId;
                 if (
+                    autoJustificationEnabled &&
                     resolvedSources.length === 0 &&
-                    n.representativeNewsProcessedId
+                    predictionId
                 ) {
                     setSourcesLoading(true);
                     try {
-                        const just = await generateJustification({
-                            predictionId: n.representativeNewsProcessedId,
-                            includeContext: true,
-                            regenerate: false,
-                        });
+                        const just = await getJustification(predictionId);
                         resolvedSources = just?.sources || [];
                     } catch (err) {
-                        if (mounted) setSourcesError(err?.message);
+                        if (mounted && err?.status !== 404) {
+                            setSourcesError(err?.message);
+                        }
                     } finally {
                         if (mounted) setSourcesLoading(false);
                     }
@@ -96,12 +131,13 @@ export default function NewsDetailPage() {
 
     // consulta si la noticia ya está guardada
     useEffect(() => {
-        if (!id || !user) {
+        const newsId = news?.newsId ?? id;
+        if (!newsId || !user) {
             setIsFavorite(false);
             return;
         }
         let mounted = true;
-        checkFavorite(id, getUserId())
+        checkFavorite(newsId, getUserId())
             .then((fav) => {
                 if (mounted) setIsFavorite(fav);
             })
@@ -111,20 +147,70 @@ export default function NewsDetailPage() {
         return () => {
             mounted = false;
         };
-    }, [id, user, getUserId]);
+    }, [id, news?.newsId, user, getUserId]);
 
-    // registra tiempo de lectura al salir de la página (requiere sesión)
+    // restaura la reacción persistida (GET + fallback local)
     useEffect(() => {
-        if (!id || !user) return;
-        mountTime.current = Date.now();
-        const newsId = id;
+        const newsId = news?.newsId ?? id;
+        if (!newsId || !trackInteractions) {
+            setReaction(null);
+            return;
+        }
         const userId = getUserId();
+        let mounted = true;
+
+        getReaction(newsId, userId)
+            .then((value) => {
+                if (!mounted) return;
+                if (value === 1 || value === -1) {
+                    setReaction(value);
+                    writeStoredReaction(userId, newsId, value);
+                    return;
+                }
+                setReaction(readStoredReaction(userId, newsId));
+            })
+            .catch(() => {
+                if (mounted) setReaction(readStoredReaction(userId, newsId));
+            });
 
         return () => {
-            const sec = Math.max(1, Math.round((Date.now() - mountTime.current) / 1000));
-            postView({ newsId, timeSpentSec: sec, userId }).catch(() => {});
+            mounted = false;
         };
-    }, [id, user, getUserId]);
+    }, [id, news?.newsId, trackInteractions, getUserId]);
+
+    // registra tiempo de lectura al ocultar o salir del detalle
+    useEffect(() => {
+        if (!news?.newsId || !trackInteractions) return;
+        mountTime.current = Date.now();
+        const newsId = Number(news.newsId);
+        const userId = getUserId();
+        let sent = false;
+
+        const sendView = () => {
+            if (sent || !mountTime.current) return;
+            const sec = Math.max(1, Math.round((Date.now() - mountTime.current) / 1000));
+            sent = true;
+            postView({ newsId, timeSpentSec: sec, userId });
+        };
+
+        const onVisibilityChange = () => {
+            if (document.visibilityState === 'hidden') {
+                sendView();
+                return;
+            }
+            sent = false;
+            mountTime.current = Date.now();
+        };
+
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        window.addEventListener('pagehide', sendView);
+
+        return () => {
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            window.removeEventListener('pagehide', sendView);
+            sendView();
+        };
+    }, [news?.newsId, trackInteractions, getUserId]);
 
     // moderadores: fuerza nueva búsqueda de fuentes en gemini
     const handleRegenerateSources = async () => {
@@ -151,18 +237,25 @@ export default function NewsDetailPage() {
             router.push('/login');
             return;
         }
+        const newsId = Number(news?.newsId ?? id);
+        if (!Number.isFinite(newsId)) return;
+
         setFavoriteError(null);
         setFavoriteLoading(true);
         const userId = getUserId();
         try {
             if (isFavorite) {
-                await removeFavorite(news.newsId, userId);
+                await removeFavorite(newsId, userId);
                 setIsFavorite(false);
             } else {
-                await addFavorite(news.newsId, userId);
+                await addFavorite(newsId, userId);
                 setIsFavorite(true);
             }
         } catch (err) {
+            if (err?.status === 409) {
+                setIsFavorite(true);
+                return;
+            }
             setFavoriteError(err?.message);
         } finally {
             setFavoriteLoading(false);
@@ -170,13 +263,38 @@ export default function NewsDetailPage() {
     };
 
     // click en enlace original — métrica de interacción
-    const handleViewOriginal = async (e) => {
-        if (user) {
-            try {
-                await postClick({ newsId: news.newsId, userId: getUserId() });
-            } catch {
-                /* noop */
+    const handleViewOriginal = async () => {
+        if (!trackInteractions || news?.newsId == null) return;
+        try {
+            await postClick({ newsId: Number(news.newsId), userId: getUserId() });
+        } catch {
+            /* noop */
+        }
+    };
+
+    const handleReaction = async (next) => {
+        if (!user) {
+            router.push('/login');
+            return;
+        }
+        if (!trackInteractions || news?.newsId == null) return;
+        setReactionLoading(true);
+        const newsId = Number(news.newsId);
+        const userId = getUserId();
+        try {
+            if (reaction === next) {
+                await deleteReaction(newsId, userId);
+                setReaction(null);
+                writeStoredReaction(userId, newsId, null);
+            } else {
+                await postReaction({ newsId, reaction: next, userId });
+                setReaction(next);
+                writeStoredReaction(userId, newsId, next);
             }
+        } catch {
+            /* noop */
+        } finally {
+            setReactionLoading(false);
         }
     };
 
@@ -206,49 +324,106 @@ export default function NewsDetailPage() {
                 <title>{news.title}</title>
             </Head>
 
-            {/* cabecera: fuente y fecha */}
-            <div className="flex items-center gap-2 text-xs text-[color:var(--color-ink-mute)] mb-3">
-                <span className="font-semibold tracking-wide">{news.source}</span>
-                <span>·</span>
-                <span>{formatRelativeTime(news.time, i18n)}</span>
-            </div>
-
-            <h1 className="text-2xl md:text-3xl font-extrabold mb-4 max-w-3xl">
-                {news.title}
-            </h1>
-
-            {/* tags de confiabilidad, sentimiento y alto riesgo */}
-            <div className="flex flex-wrap gap-2 mb-6">
-                <Badge tone={credBadge.tone} dot>{credBadge.label}</Badge>
-                <Badge tone={sentBadge.tone}>{sentBadge.label}</Badge>
-                {news.highRisk && (
-                    <Badge tone="danger">{t('detail.highRisk')}</Badge>
-                )}
-            </div>
+            <article className={`k-card mb-6 overflow-hidden ${news.imageUrl ? 'grid md:grid-cols-[1.08fr_.92fr]' : ''}`}>
+                {news.imageUrl && <div className="relative min-h-64 overflow-hidden border-b border-[color:var(--color-border)] bg-[color:var(--color-surface-soft)] md:min-h-[24rem] md:border-b-0 md:border-r">
+                    <NewsImage news={news} className="h-full md:absolute md:inset-0 md:aspect-auto" />
+                    <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/55 to-transparent" />
+                    <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-bold text-white">
+                        <span className="rounded-full bg-black/50 px-3 py-1.5 backdrop-blur-md">{news.source}</span>
+                        {news.sourceAccount && <span className="rounded-full bg-black/50 px-3 py-1.5 backdrop-blur-md">@{String(news.sourceAccount).replace(/^@/, '')}</span>}
+                    </div>
+                </div>}
+                <div className="flex flex-col justify-center p-6 md:p-8">
+                    <p className="mb-4 text-xs font-bold uppercase tracking-[.14em] text-primary">{t('detail.analysisLabel')}</p>
+                    <div className="mb-4 flex flex-wrap items-center gap-2">
+                        <Badge tone={credBadge.tone} dot>{credBadge.label}</Badge>
+                        <Badge tone={sentBadge.tone}>{sentBadge.label}</Badge>
+                        {news.highRisk && <Badge tone="danger">{t('detail.highRisk')}</Badge>}
+                    </div>
+                    <h1 className="text-2xl font-black leading-[1.12] tracking-[-.025em] md:text-3xl lg:text-4xl">{news.title}</h1>
+                    <div className="mt-5 flex items-center gap-2 text-xs text-[color:var(--color-ink-mute)]">
+                        <span>{formatRelativeTime(news.time, i18n)}</span><span aria-hidden="true">·</span><span>{t('detail.contextReady')}</span>
+                    </div>
+                </div>
+            </article>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* columna principal: resumen, reacciones y enlace original */}
                 <div className="lg:col-span-2 flex flex-col gap-4">
                     <section className="k-card p-5 md:p-6">
                         <h2 className="k-label mb-3">{t('detail.summaryTitle')}</h2>
-                        <p className="text-[color:var(--color-ink-soft)] leading-relaxed">
+                        <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">
                             {news.summary}
                         </p>
                     </section>
 
-                    <Button
-                        variant={isFavorite ? 'success' : 'outline'}
-                        size="lg"
-                        disabled={!user || favoriteLoading}
-                        className="w-full"
-                        onClick={handleToggleFavorite}
-                    >
-                        {favoriteLoading
-                            ? t('common.loading')
-                            : isFavorite
-                                ? `★ ${t('detail.saved')}`
-                                : `☆ ${t('detail.save')}`}
-                    </Button>
+                    <section className="k-card flex flex-col items-center gap-3 p-4 sm:flex-row sm:justify-between sm:gap-5 sm:px-5">
+                        <div className="shrink-0 text-center sm:text-left">
+                        <p className="text-sm font-bold text-[color:var(--color-ink)]">
+                            {t('detail.wasUseful')}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[color:var(--color-ink-mute)]">{t('detail.feedbackHint')}</p>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                        <Button
+                            variant={reaction === 1 ? 'reactionPositiveSelected' : 'reactionPositive'}
+                            size="md"
+                            className="min-w-[8.5rem]"
+                            aria-pressed={reaction === 1}
+                            disabled={reactionLoading || (user && !trackInteractions)}
+                            onClick={() => handleReaction(1)}
+                        >
+                            <span className="grid h-7 w-7 place-items-center rounded-full bg-current/10" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><path d="M7 10v11H3V10h4Zm0 9h11.1a2 2 0 0 0 1.9-1.4l1.7-6A2 2 0 0 0 19.8 9H15l.7-3.2A2.3 2.3 0 0 0 11.3 4L7 10Z" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                            </span>
+                            <span>{t('detail.useful')}</span>
+                        </Button>
+                        <Button
+                            variant={reaction === -1 ? 'reactionNegativeSelected' : 'reactionNegative'}
+                            size="md"
+                            className="min-w-[8.5rem]"
+                            aria-pressed={reaction === -1}
+                            disabled={reactionLoading || (user && !trackInteractions)}
+                            onClick={() => handleReaction(-1)}
+                        >
+                            <span className="grid h-7 w-7 place-items-center rounded-full bg-current/10" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><path d="M7 14V3H3v11h4Zm0-9h11.1A2 2 0 0 1 20 6.4l1.7 6a2 2 0 0 1-1.9 2.6H15l.7 3.2a2.3 2.3 0 0 1-4.4 1.8L7 14Z" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                            </span>
+                            <span>{t('detail.notUseful')}</span>
+                        </Button>
+                        </div>
+                    </section>
+                    {!user && (
+                        <p className="text-xs text-[color:var(--color-ink-mute)]">
+                            {t('detail.loginRequired')}
+                        </p>
+                    )}
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[.9fr_1.1fr]">
+                        <Button
+                            variant={isFavorite ? 'saved' : 'secondary'}
+                            size="lg"
+                            disabled={!user || favoriteLoading}
+                            className="w-full"
+                            onClick={handleToggleFavorite}
+                        >
+                            <svg viewBox="0 0 24 24" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                            {favoriteLoading ? t('common.loading') : isFavorite ? t('detail.saved') : t('detail.save')}
+                        </Button>
+
+                        <a
+                            href={news.originalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block"
+                            onClick={handleViewOriginal}
+                        >
+                            <Button size="lg" className="w-full">
+                                {t('detail.viewOriginal')}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                            </Button>
+                        </a>
+                    </div>
                     {!user && (
                         <p className="text-xs text-[color:var(--color-ink-mute)]">
                             {t('detail.loginToSave')}
@@ -258,17 +433,6 @@ export default function NewsDetailPage() {
                         <p className="text-danger text-sm">{favoriteError}</p>
                     )}
 
-                    <a
-                        href={news.originalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block"
-                        onClick={handleViewOriginal}
-                    >
-                        <Button size="lg" className="w-full">
-                            {t('detail.viewOriginal')} ↗
-                        </Button>
-                    </a>
                 </div>
 
                 {/* sidebar: métricas y fuentes relacionadas */}

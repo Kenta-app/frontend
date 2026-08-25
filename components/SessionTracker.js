@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { postSession } from '../services/api';
+import { initializeInteractionQueue } from '../services/interactions';
+import { canTrackInteractions } from '../lib/mappers/user';
+import { formatDateTimeForApi } from '../lib/time';
 
-const FLUSH_INTERVAL_MS = 60_000;
+const FLUSH_INTERVAL_MS = 180_000;
 const MIN_SESSION_SEC = 5;
 
 export default function SessionTracker() {
@@ -11,7 +14,8 @@ export default function SessionTracker() {
     const flushTimer = useRef(null);
 
     useEffect(() => {
-        if (!user) return undefined;
+        if (!canTrackInteractions(user)) return undefined;
+        initializeInteractionQueue();
 
         const resetTimer = () => {
             sessionStart.current = Date.now();
@@ -19,10 +23,14 @@ export default function SessionTracker() {
 
         const flushSession = (force = false) => {
             if (!sessionStart.current) return;
-            const durationSec = Math.max(1, Math.round((Date.now() - sessionStart.current) / 1000));
+            const durationSec = Math.max(0, Math.round((Date.now() - sessionStart.current) / 1000));
             if (!force && durationSec < MIN_SESSION_SEC) return;
 
-            postSession({ timeSpentSec: durationSec, userId: getUserId() });
+            postSession({
+                timeSpentSec: durationSec,
+                startedAt: formatDateTimeForApi(new Date(sessionStart.current)),
+                userId: getUserId(),
+            });
             resetTimer();
         };
 

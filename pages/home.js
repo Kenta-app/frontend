@@ -14,6 +14,19 @@ const SEARCH_FETCH_SIZE = 100;
 
 const EMPTY_SEARCH = { title: '', sourceId: '', timeRange: 'all' };
 
+function getPaginationItems(currentPage, totalPages) {
+    const pages = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+    const orderedPages = [...pages]
+        .filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages)
+        .sort((a, b) => a - b);
+
+    return orderedPages.reduce((items, pageNumber, index) => {
+        if (index > 0 && pageNumber - orderedPages[index - 1] > 1) items.push('ellipsis');
+        items.push(pageNumber);
+        return items;
+    }, []);
+}
+
 export default function HomePage() {
     const { t } = useI18n();
     const [page, setPage] = useState(1);
@@ -23,6 +36,7 @@ export default function HomePage() {
     const [meta, setMeta] = useState({ count: 0, page: 1, pageSize: PAGE_SIZE });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [viewMode, setViewMode] = useState('list');
 
     const hasActiveFilters =
         search.title.trim() !== '' ||
@@ -87,14 +101,20 @@ export default function HomePage() {
         : Math.max(1, Math.ceil(meta.count / meta.pageSize));
 
     const showPagination = !loading && (hasActiveFilters ? filteredItems.length > PAGE_SIZE : meta.count > PAGE_SIZE);
+    const paginationItems = getPaginationItems(page, totalPages);
 
     const handleClearSearch = () => setSearch(EMPTY_SEARCH);
 
     return (
         <Layout>
             <Head>
-                <title>Kenta — Home</title>
+                <title>Kenta — Noticias con contexto</title>
             </Head>
+
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <h1 className="max-w-2xl text-2xl font-black tracking-[-.025em] md:text-3xl">{t('home.title')}</h1>
+                {!loading && <p className="text-sm font-semibold text-[color:var(--color-ink-mute)]">{t('home.results', { count: hasActiveFilters ? filteredItems.length : meta.count })}</p>}
+            </div>
 
             <NewsSearchBar
                 value={search}
@@ -102,44 +122,65 @@ export default function HomePage() {
                 onClear={handleClearSearch}
                 hasActiveFilters={hasActiveFilters}
                 sources={sources}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
             />
 
             {error && <p className="text-danger text-sm mb-4">{error}</p>}
 
             {loading ? (
-                <p className="text-[color:var(--color-ink-mute)]">{t('common.loading')}</p>
+                <div className="space-y-4" role="status" aria-label={t('common.loading')}>
+                    {[1, 2, 3].map((item) => <div key={item} className="k-card p-6 animate-pulse"><div className="h-3 w-1/4 bg-[color:var(--color-surface-soft)] rounded mb-4"/><div className="h-6 w-3/4 bg-[color:var(--color-surface-soft)] rounded mb-3"/><div className="h-3 w-full bg-[color:var(--color-surface-soft)] rounded mb-2"/><div className="h-3 w-2/3 bg-[color:var(--color-surface-soft)] rounded"/></div>)}
+                </div>
             ) : displayItems.length === 0 ? (
-                <p className="text-[color:var(--color-ink-mute)]">{t('home.noResults')}</p>
+                <div className="k-card py-14 px-6 text-center"><div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-primary-50 text-xl">⌕</div><h2 className="font-bold text-lg">{t('home.noResults')}</h2><p className="text-sm text-[color:var(--color-ink-mute)] mt-1 mb-5">{t('home.emptyHint')}</p>{hasActiveFilters && <Button variant="outline" size="sm" onClick={handleClearSearch}>{t('home.search.clear')}</Button>}</div>
             ) : (
-                <div className="flex flex-col gap-4">
-                    {displayItems.map((n) => (
-                        <NewsCard key={n.id} news={n} />
-                    ))}
+                <div className="flex flex-col gap-5">
+                    <NewsCard news={displayItems[0]} variant={viewMode} featured />
+                    <div className={viewMode === 'grid' ? 'grid grid-cols-1 gap-4 md:grid-cols-2' : 'flex flex-col gap-4'}>
+                        {displayItems.slice(1).map((n) => <NewsCard key={n.id} news={n} variant={viewMode} />)}
+                    </div>
                 </div>
             )}
 
             {showPagination && (
-                <div className="flex items-center justify-center gap-3 mt-8">
+                <nav className="mt-8 flex items-center justify-center gap-1.5" aria-label="Paginación de noticias">
                     <Button
                         variant="outline"
                         size="sm"
+                        className="h-9 w-9 px-0"
                         disabled={page <= 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        aria-label={t('home.prevPage')}
                     >
-                        {t('home.prevPage')}
+                        <span aria-hidden="true">←</span>
                     </Button>
-                    <span className="text-sm text-[color:var(--color-ink-soft)]">
-                        {t('home.pageOf', { page, total: totalPages })}
-                    </span>
+                    {paginationItems.map((item, index) => item === 'ellipsis' ? (
+                        <span key={`ellipsis-${index}`} className="w-7 text-center text-sm font-bold text-[color:var(--color-ink-mute)]" aria-hidden="true">…</span>
+                    ) : (
+                        <Button
+                            key={item}
+                            variant={item === page ? 'primary' : 'outline'}
+                            size="sm"
+                            className="h-9 min-w-9 px-2"
+                            onClick={() => setPage(item)}
+                            aria-current={item === page ? 'page' : undefined}
+                            aria-label={`Ir a la página ${item}`}
+                        >
+                            {item}
+                        </Button>
+                    ))}
                     <Button
                         variant="outline"
                         size="sm"
+                        className="h-9 w-9 px-0"
                         disabled={page >= totalPages}
                         onClick={() => setPage((p) => p + 1)}
+                        aria-label={t('home.nextPage')}
                     >
-                        {t('home.nextPage')}
+                        <span aria-hidden="true">→</span>
                     </Button>
-                </div>
+                </nav>
             )}
         </Layout>
     );

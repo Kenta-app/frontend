@@ -3,17 +3,21 @@
 @tailwind utilities;
 
 :root {
-    --color-bg: #F4F2FB;
+    --color-bg: #F7F8FC;
     --color-surface: #FFFFFF;
-    --color-ink: #1B1B3A;
-    --color-ink-soft: #4B4B6B;
-    --color-ink-mute: #8A8AA8;
-    --color-border: #E9E5F7;
+    --color-surface-soft: #F0F2FA;
+    --color-ink: #18182F;
+    --color-ink-soft: #56566F;
+    --color-ink-mute: #85859B;
+    --color-border: #E4E6EF;
+    --color-brand: #6254D8;
+    --shadow-card: 0 1px 2px rgba(24, 24, 47, .03), 0 10px 30px rgba(24, 24, 47, .06);
 }
 
 .dark {
     --color-bg: #0F0F1F;
     --color-surface: #1A1A2E;
+    --color-surface-soft: #202039;
     --color-ink: #F4F2FB;
     --color-ink-soft: #C9C5E0;
     --color-ink-mute: #8A8AA8;
@@ -27,11 +31,22 @@ html, body, #__next {
 html, body {
     padding: 0;
     margin: 0;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     background-color: var(--color-bg);
     color: var(--color-ink);
     transition: background-color 0.2s ease, color 0.2s ease;
 }
+
+body {
+    background-image:
+        radial-gradient(circle at 15% -10%, rgba(107, 91, 219, .10), transparent 32rem),
+        radial-gradient(circle at 95% 10%, rgba(38, 180, 174, .06), transparent 26rem);
+    background-attachment: fixed;
+}
+
+::selection { background: rgba(107, 91, 219, .22); }
+
+button, input, select { font: inherit; }
 
 a {
     color: inherit;
@@ -44,9 +59,10 @@ a {
 
 @layer components {
     .k-card {
-        @apply rounded-2xl shadow-card;
+        @apply rounded-2xl;
         background-color: var(--color-surface);
         border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-card);
     }
 
     .k-input {
@@ -135,12 +151,21 @@ a {
     }
 
     .k-label {
-        @apply text-xs font-semibold uppercase tracking-wide;
-        color: var(--color-ink);
+        @apply text-xs font-semibold tracking-wide;
+        color: var(--color-ink-soft);
     }
 
     .k-hint {
         @apply text-xs mt-1;
         color: var(--color-ink-mute);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
     }
 }

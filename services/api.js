@@ -12,7 +12,7 @@ import {
 export { apiLogin, apiRegister };
 export { fetchNews, fetchNewsById, fetchSources };
 export { addFavorite, fetchFavorites, checkFavorite, removeFavorite };
-export { postView, postClick, postDetailClick, postSession } from './interactions';
+export { postView, postClick, postDetailClick, postSession, postReaction, deleteReaction, getReaction } from './interactions';
 export {
     generateJustification,
     getJustification,
