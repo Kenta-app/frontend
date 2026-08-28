@@ -13,7 +13,7 @@ export default function LoginPage() {
     const { t } = useI18n();
     const { login } = useAuth();
     const router = useRouter();
-    const [form, setForm] = useState({ username: '', password: '', remember: false });
+    const [form, setForm] = useState({ email: '', password: '', remember: false });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
@@ -22,9 +22,13 @@ export default function LoginPage() {
         setError(null);
         setLoading(true);
         try {
-            const user = await login({ username: form.username, password: form.password });
+            const user = await login({ email: form.email, password: form.password });
             router.push(getPostAuthPath(user));
         } catch (err) {
+            if (err?.code === 'EMAIL_NOT_VERIFIED') {
+                router.push(`/verify-email?email=${encodeURIComponent(err.email || form.email)}`);
+                return;
+            }
             setError(err?.message || 'Error');
         } finally {
             setLoading(false);
@@ -46,13 +50,13 @@ export default function LoginPage() {
                     </p>
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                         <Input
-                            label={t('auth.login.username')}
-                            type="text"
-                            name="username"
-                            autoComplete="username"
-                            placeholder={t('auth.login.usernamePlaceholder')}
-                            value={form.username}
-                            onChange={(e) => setForm({ ...form, username: e.target.value })}
+                            label={t('auth.login.email')}
+                            type="email"
+                            name="email"
+                            autoComplete="email"
+                            placeholder={t('auth.login.emailPlaceholder')}
+                            value={form.email}
+                            onChange={(e) => setForm({ ...form, email: e.target.value })}
                             required
                         />
                         <Input

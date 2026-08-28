@@ -1,7 +1,7 @@
 // capa pública de servicios — punto de entrada para las páginas
 import { fetchNews, fetchNewsById, fetchSources } from './news';
 import { filterNewsItems } from '../lib/mappers/news';
-import { apiLogin, apiRegister } from './auth';
+import { apiLogin, apiRegister, apiResendVerification, apiVerifyEmail } from './auth';
 import {
     addFavorite,
     fetchFavorites,
@@ -9,7 +9,7 @@ import {
     removeFavorite,
 } from './favorites';
 
-export { apiLogin, apiRegister };
+export { apiLogin, apiRegister, apiResendVerification, apiVerifyEmail };
 export { fetchNews, fetchNewsById, fetchSources };
 export { addFavorite, fetchFavorites, checkFavorite, removeFavorite };
 export { postView, postClick, postDetailClick, postSession, postReaction, deleteReaction, getReaction } from './interactions';
