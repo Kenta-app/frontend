@@ -77,6 +77,15 @@
       "loginHere": "¿Ya tienes cuenta? Inicia sesión aquí",
       "firstNamePlaceholder": "Juan",
       "lastNamePlaceholder": "Pérez"
+    },
+    "verification": {
+      "title": "Confirma tu correo",
+      "subtitle": "Te enviamos un código de seis dígitos. Revisa también tu carpeta de spam.",
+      "code": "Código de confirmación",
+      "submit": "Confirmar correo",
+      "resend": "Reenviar código",
+      "resent": "Enviamos un nuevo código a tu correo.",
+      "backToLogin": "Volver a iniciar sesión"
     }
   },
   "home": {

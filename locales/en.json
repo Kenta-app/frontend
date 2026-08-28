@@ -77,6 +77,15 @@
       "loginHere": "Already have an account? Sign in here",
       "firstNamePlaceholder": "John",
       "lastNamePlaceholder": "Doe"
+    },
+    "verification": {
+      "title": "Verify your email",
+      "subtitle": "We sent you a six-digit code. Please check your spam folder too.",
+      "code": "Verification code",
+      "submit": "Verify email",
+      "resend": "Resend code",
+      "resent": "We sent a new code to your email.",
+      "backToLogin": "Back to sign in"
     }
   },
   "home": {

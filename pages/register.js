@@ -7,8 +7,8 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
 import { useAuth } from '../context/AuthContext';
-import { getPostAuthPath } from '../lib/mappers/user';
 import { useI18n } from '../context/I18nContext';
+import { PRIVACY_POLICY_VERSION, TERMS_VERSION } from '../lib/legal';
 
 export default function RegisterPage() {
     const { t } = useI18n();
@@ -41,14 +41,17 @@ export default function RegisterPage() {
         if (!form.acceptedTerms) return;
         setLoading(true);
         try {
-            const user = await register({
+            const result = await register({
                 username: form.username,
                 email: form.email,
                 password: form.password,
                 birthDate: form.birthDate,
                 gender: form.gender,
+                acceptedTerms: form.acceptedTerms,
+                termsVersion: TERMS_VERSION,
+                privacyPolicyVersion: PRIVACY_POLICY_VERSION,
             });
-            router.push(getPostAuthPath(user));
+            router.push(`/verify-email?email=${encodeURIComponent(result.email)}`);
         } catch (err) {
             setError(err?.message || 'Error');
         } finally {
@@ -138,13 +141,13 @@ export default function RegisterPage() {
                             />
                             <span>
                                 {t('auth.register.terms')}{' '}
-                                <a href="#" className="text-primary font-semibold hover:underline">
+                                <Link href="/terms" className="text-primary font-semibold hover:underline">
                                     {t('auth.register.termsLink')}
-                                </a>{' '}
+                                </Link>{' '}
                                 {t('auth.register.and')}{' '}
-                                <a href="#" className="text-primary font-semibold hover:underline">
+                                <Link href="/privacy" className="text-primary font-semibold hover:underline">
                                     {t('auth.register.privacyLink')}
-                                </a>
+                                </Link>
                             </span>
                         </label>
 
