@@ -155,6 +155,7 @@
     "sourcesUnavailable": "Evidencia no disponible en este momento",
     "noSources": "No se encontraron fuentes periodísticas",
     "notFound": "Noticia no encontrada",
+    "loadError": "No se pudo cargar la noticia. Inténtalo nuevamente.",
     "loginRequired": "Inicia sesión para reaccionar a esta noticia"
   },
   "profile": {

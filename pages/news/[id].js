@@ -65,6 +65,7 @@ export default function NewsDetailPage() {
 
     // estado local de la noticia, fuentes gemini e interacciones
     const [news, setNews] = useState(null);
+    const [loadError, setLoadError] = useState(false);
     const [sources, setSources] = useState([]);
     const [loading, setLoading] = useState(true);
     const [sourcesLoading, setSourcesLoading] = useState(false);
@@ -82,6 +83,7 @@ export default function NewsDetailPage() {
         if (!id) return;
         let mounted = true;
         setLoading(true);
+        setLoadError(false);
         setSourcesError(null);
 
         getNewsById(id)
@@ -117,9 +119,10 @@ export default function NewsDetailPage() {
                     setLoading(false);
                 }
             })
-            .catch(() => {
+            .catch((error) => {
                 if (mounted) {
                     setNews(null);
+                    setLoadError(error?.status !== 404);
                     setLoading(false);
                 }
             });
@@ -309,7 +312,9 @@ export default function NewsDetailPage() {
     if (!news) {
         return (
             <Layout showBack>
-                <p className="text-[color:var(--color-ink-mute)]">{t('detail.notFound')}</p>
+                <p className="text-[color:var(--color-ink-mute)]" role={loadError ? 'alert' : undefined}>
+                    {loadError ? t('detail.loadError') : t('detail.notFound')}
+                </p>
             </Layout>
         );
     }

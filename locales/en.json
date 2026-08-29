@@ -155,6 +155,7 @@
     "sourcesUnavailable": "Evidence unavailable at this time",
     "noSources": "No journalistic sources found",
     "notFound": "News not found",
+    "loadError": "We couldn't load the news item. Please try again.",
     "loginRequired": "Sign in to react to this news"
   },
   "profile": {
