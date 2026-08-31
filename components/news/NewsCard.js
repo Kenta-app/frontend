@@ -6,7 +6,7 @@ import { useI18n } from '../../context/I18nContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatRelativeTime } from '../../lib/time';
 import { trackNewsDetailClick } from '../../lib/trackNewsDetailClick';
-import { getCredibilityBadge, getSentimentBadge } from '../../lib/mappers/news';
+import { getCredibilityBadge, getNewsDisplayTitle, getSentimentBadge } from '../../lib/mappers/news';
 import NewsImage from './NewsImage';
 
 export default function NewsCard({ news, variant = 'list', featured = false }) {
@@ -15,6 +15,7 @@ export default function NewsCard({ news, variant = 'list', featured = false }) {
     const { user } = useAuth();
     const cred = getCredibilityBadge(news, t);
     const sent = getSentimentBadge(news, t);
+    const displayTitle = getNewsDisplayTitle(news, t);
     const grid = variant === 'grid';
     const hasImage = Boolean(news.imageUrl);
     const borderColor = { success: 'border-l-success border-t-success', warning: 'border-l-warning border-t-warning', danger: 'border-l-danger border-t-danger' }[confidenceTone(news.confidence)];
@@ -28,13 +29,13 @@ export default function NewsCard({ news, variant = 'list', featured = false }) {
             </div>}
             <div className={clsx('flex min-w-0 flex-col', featured ? 'justify-center p-6 md:p-8' : 'p-5')}>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                    {news.isSocialPost && <Badge tone="primary">X</Badge>}
-                    {news.contentWarning && <Badge tone="warning">Lenguaje sensible</Badge>}
+                    {news.isSocialPost && <Badge tone="primary">{t('detail.socialPost')}</Badge>}
+                    {news.contentWarning && <Badge tone="warning">{t('detail.strongLanguage')}</Badge>}
                     <Badge tone={cred.tone} dot>{cred.label}</Badge>
                     <Badge tone={sent.tone}>{sent.label}</Badge>
                     <span className="text-xs text-[color:var(--color-ink-mute)]">{formatRelativeTime(news.time, i18n)}</span>
                 </div>
-                <h2 className={clsx('font-black leading-[1.16] tracking-[-.02em] transition group-hover:text-primary', featured ? 'text-2xl md:text-3xl' : grid ? 'text-lg' : 'text-lg md:text-xl')}>{news.title}</h2>
+                <h2 className={clsx('font-black leading-[1.16] tracking-[-.02em] transition group-hover:text-primary', featured ? 'text-2xl md:text-3xl' : grid ? 'text-lg' : 'text-lg md:text-xl')}>{displayTitle}</h2>
                 {news.leadText && <p className={clsx('mt-3 text-sm leading-relaxed text-[color:var(--color-ink-soft)]', featured ? 'line-clamp-4' : 'line-clamp-2')}>{news.leadText}</p>}
                 <div className={clsx('mt-5 flex items-center justify-between gap-3', !featured && 'mt-auto pt-5')}>
                     {news.sourceAccount ? <span className="truncate text-xs font-semibold text-[color:var(--color-ink-mute)]">@{String(news.sourceAccount).replace(/^@/, '')}</span> : <span />}
