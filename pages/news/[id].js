@@ -341,6 +341,8 @@ export default function NewsDetailPage() {
                 <div className="flex flex-col justify-center p-6 md:p-8">
                     <p className="mb-4 text-xs font-bold uppercase tracking-[.14em] text-primary">{t('detail.analysisLabel')}</p>
                     <div className="mb-4 flex flex-wrap items-center gap-2">
+                        {news.isSocialPost && <Badge tone="primary">Publicación en X</Badge>}
+                        {news.contentWarning && <Badge tone="warning">Lenguaje sensible</Badge>}
                         <Badge tone={credBadge.tone} dot>{credBadge.label}</Badge>
                         <Badge tone={sentBadge.tone}>{sentBadge.label}</Badge>
                         {news.highRisk && <Badge tone="danger">{t('detail.highRisk')}</Badge>}
@@ -355,8 +357,30 @@ export default function NewsDetailPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* columna principal: resumen, reacciones y enlace original */}
                 <div className="lg:col-span-2 flex flex-col gap-4">
+                    {news.isSocialPost && news.displayText && (
+                        <section className="k-card p-5 md:p-6">
+                            <h2 className="k-label mb-3">Texto de la publicación</h2>
+                            <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">
+                                {news.displayText}
+                            </p>
+                            {news.externalLinks?.length > 0 && (
+                                <div className="mt-4 border-t border-[color:var(--color-border)] pt-4">
+                                    <h3 className="mb-2 text-xs font-bold uppercase tracking-[.14em] text-[color:var(--color-ink-mute)]">Enlaces detectados</h3>
+                                    <ul className="flex flex-col gap-2">
+                                        {news.externalLinks.map((url) => (
+                                            <li key={url}>
+                                                <a className="break-all text-sm font-semibold text-primary hover:underline" href={url} target="_blank" rel="noopener noreferrer">
+                                                    {url}
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </section>
+                    )}
                     <section className="k-card p-5 md:p-6">
-                        <h2 className="k-label mb-3">{t('detail.summaryTitle')}</h2>
+                        <h2 className="k-label mb-3">{news.isSocialPost ? 'Análisis resumido' : t('detail.summaryTitle')}</h2>
                         <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">
                             {news.summary}
                         </p>
