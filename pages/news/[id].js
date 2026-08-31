@@ -25,6 +25,7 @@ import { canTrackInteractions } from '../../lib/mappers/user';
 import { formatRelativeTime } from '../../lib/time';
 import {
     getCredibilityBadge,
+    getNewsDisplayTitle,
     getSentimentBadge,
     getSentimentLabel,
 } from '../../lib/mappers/news';
@@ -96,7 +97,7 @@ export default function NewsDetailPage() {
                 }
                 setNews(n);
                 let resolvedSources = n.sources || [];
-                const predictionId = n.predictionId ?? n.representativeNewsProcessedId;
+                const predictionId = n.predictionId;
                 if (
                     autoJustificationEnabled &&
                     resolvedSources.length === 0 &&
@@ -217,12 +218,12 @@ export default function NewsDetailPage() {
 
     // moderadores: fuerza nueva búsqueda de fuentes en gemini
     const handleRegenerateSources = async () => {
-        if (!news?.representativeNewsProcessedId) return;
+        if (!news?.predictionId) return;
         setSourcesLoading(true);
         setSourcesError(null);
         try {
             const just = await generateJustification({
-                predictionId: news.representativeNewsProcessedId,
+                predictionId: news.predictionId,
                 includeContext: true,
                 regenerate: true,
             });
@@ -322,11 +323,12 @@ export default function NewsDetailPage() {
     // badges de confiabilidad y sentimiento (sin porcentajes)
     const credBadge = getCredibilityBadge(news, t);
     const sentBadge = getSentimentBadge(news, t);
+    const displayTitle = getNewsDisplayTitle(news, t);
 
     return (
         <Layout showBack>
             <Head>
-                <title>{news.title}</title>
+                <title>{displayTitle}</title>
             </Head>
 
             <article className={`k-card mb-6 overflow-hidden ${news.imageUrl ? 'grid md:grid-cols-[1.08fr_.92fr]' : ''}`}>
@@ -341,13 +343,13 @@ export default function NewsDetailPage() {
                 <div className="flex flex-col justify-center p-6 md:p-8">
                     <p className="mb-4 text-xs font-bold uppercase tracking-[.14em] text-primary">{t('detail.analysisLabel')}</p>
                     <div className="mb-4 flex flex-wrap items-center gap-2">
-                        {news.isSocialPost && <Badge tone="primary">Publicación en X</Badge>}
-                        {news.contentWarning && <Badge tone="warning">Lenguaje sensible</Badge>}
+                        {news.isSocialPost && <Badge tone="primary">{t('detail.socialPost')}</Badge>}
+                        {news.contentWarning && <Badge tone="warning">{t('detail.strongLanguage')}</Badge>}
                         <Badge tone={credBadge.tone} dot>{credBadge.label}</Badge>
                         <Badge tone={sentBadge.tone}>{sentBadge.label}</Badge>
                         {news.highRisk && <Badge tone="danger">{t('detail.highRisk')}</Badge>}
                     </div>
-                    <h1 className="text-2xl font-black leading-[1.12] tracking-[-.025em] md:text-3xl lg:text-4xl">{news.title}</h1>
+                    <h1 className="text-2xl font-black leading-[1.12] tracking-[-.025em] md:text-3xl lg:text-4xl">{displayTitle}</h1>
                     <div className="mt-5 flex items-center gap-2 text-xs text-[color:var(--color-ink-mute)]">
                         <span>{formatRelativeTime(news.time, i18n)}</span><span aria-hidden="true">·</span><span>{t('detail.contextReady')}</span>
                     </div>
@@ -359,13 +361,13 @@ export default function NewsDetailPage() {
                 <div className="lg:col-span-2 flex flex-col gap-4">
                     {news.isSocialPost && news.displayText && (
                         <section className="k-card p-5 md:p-6">
-                            <h2 className="k-label mb-3">Texto de la publicación</h2>
+                            <h2 className="k-label mb-3">{t('detail.socialPostText')}</h2>
                             <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">
                                 {news.displayText}
                             </p>
                             {news.externalLinks?.length > 0 && (
                                 <div className="mt-4 border-t border-[color:var(--color-border)] pt-4">
-                                    <h3 className="mb-2 text-xs font-bold uppercase tracking-[.14em] text-[color:var(--color-ink-mute)]">Enlaces detectados</h3>
+                                    <h3 className="mb-2 text-xs font-bold uppercase tracking-[.14em] text-[color:var(--color-ink-mute)]">{t('detail.detectedLinks')}</h3>
                                     <ul className="flex flex-col gap-2">
                                         {news.externalLinks.map((url) => (
                                             <li key={url}>
@@ -379,12 +381,14 @@ export default function NewsDetailPage() {
                             )}
                         </section>
                     )}
-                    <section className="k-card p-5 md:p-6">
-                        <h2 className="k-label mb-3">{news.isSocialPost ? 'Análisis resumido' : t('detail.summaryTitle')}</h2>
-                        <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">
-                            {news.summary}
-                        </p>
-                    </section>
+                    {news.summary && (
+                        <section className="k-card p-5 md:p-6">
+                            <h2 className="k-label mb-3">{news.isSocialPost ? t('detail.contextSummary') : t('detail.summaryTitle')}</h2>
+                            <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">
+                                {news.summary}
+                            </p>
+                        </section>
+                    )}
 
                     <section className="k-card flex flex-col items-center gap-3 p-4 sm:flex-row sm:justify-between sm:gap-5 sm:px-5">
                         <div className="shrink-0 text-center sm:text-left">
@@ -495,11 +499,11 @@ export default function NewsDetailPage() {
                         </dl>
                     </section>
 
-                    {/* temas relacionados: enlaces de justificación gemini */}
+                    {/* fuentes relacionadas generadas con Gemini y guardadas en backend */}
                     <section className="k-card p-5">
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="k-label">{t('detail.relatedTopics')}</h3>
-                            {isModerator && news.representativeNewsProcessedId && (
+                            {isModerator && news.predictionId && (
                                 <Button
                                     variant="outline"
                                     size="sm"
@@ -526,6 +530,11 @@ export default function NewsDetailPage() {
                             <ul className="flex flex-col gap-3">
                                 {sources.map((s, i) => (
                                     <li key={s.url || i}>
+                                        {s.source && (
+                                            <p className="mb-1 text-[11px] font-bold uppercase tracking-[.12em] text-[color:var(--color-ink-mute)]">
+                                                {s.source}
+                                            </p>
+                                        )}
                                         <a
                                             href={s.url}
                                             target="_blank"
@@ -534,6 +543,11 @@ export default function NewsDetailPage() {
                                         >
                                             {s.title}
                                         </a>
+                                        {s.excerpt && (
+                                            <p className="mt-1 text-xs leading-relaxed text-[color:var(--color-ink-mute)]">
+                                                {s.excerpt}
+                                            </p>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
