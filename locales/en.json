@@ -109,6 +109,7 @@
     "noResults": "No news for this filter",
     "prevPage": "Previous",
     "nextPage": "Next",
+    "loadMore": "Load more news",
     "pageOf": "Page {page} of {total}",
     "search": {
       "filters": "Filters",
@@ -160,6 +161,8 @@
     "socialPost": "Post on X",
     "socialPostBy": "Post by @{account}",
     "strongLanguage": "Sensitive language",
+    "postHiddenNotice": "This X post contains strong language. Its text is hidden; you can choose to view it.",
+    "showPostText": "Show post text",
     "socialPostText": "Post text",
     "contextSummary": "Context summary",
     "detectedLinks": "Detected links"

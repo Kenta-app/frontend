@@ -9,7 +9,6 @@ import NewsImage from '../../components/news/NewsImage';
 import {
     getNewsById,
     getJustification,
-    generateJustification,
     addFavorite,
     removeFavorite,
     checkFavorite,
@@ -62,7 +61,7 @@ export default function NewsDetailPage() {
     const { id } = router.query;
     const i18n = useI18n();
     const { t } = i18n;
-    const { user, getUserId, isModerator } = useAuth();
+    const { user, getUserId } = useAuth();
 
     // estado local de la noticia, fuentes gemini e interacciones
     const [news, setNews] = useState(null);
@@ -76,6 +75,7 @@ export default function NewsDetailPage() {
     const [favoriteError, setFavoriteError] = useState(null);
     const [reaction, setReaction] = useState(null);
     const [reactionLoading, setReactionLoading] = useState(false);
+    const [showSensitivePost, setShowSensitivePost] = useState(false);
     const mountTime = useRef(null);
     const trackInteractions = canTrackInteractions(user);
 
@@ -86,6 +86,7 @@ export default function NewsDetailPage() {
         setLoading(true);
         setLoadError(false);
         setSourcesError(null);
+        setShowSensitivePost(false);
 
         getNewsById(id)
             .then(async (n) => {
@@ -216,25 +217,6 @@ export default function NewsDetailPage() {
         };
     }, [news?.newsId, trackInteractions, getUserId]);
 
-    // moderadores: fuerza nueva búsqueda de fuentes en gemini
-    const handleRegenerateSources = async () => {
-        if (!news?.predictionId) return;
-        setSourcesLoading(true);
-        setSourcesError(null);
-        try {
-            const just = await generateJustification({
-                predictionId: news.predictionId,
-                includeContext: true,
-                regenerate: true,
-            });
-            setSources(just?.sources || []);
-        } catch (err) {
-            setSourcesError(err?.message);
-        } finally {
-            setSourcesLoading(false);
-        }
-    };
-
     // guardar / quitar de favoritos
     const handleToggleFavorite = async () => {
         if (!user) {
@@ -324,6 +306,7 @@ export default function NewsDetailPage() {
     const credBadge = getCredibilityBadge(news, t);
     const sentBadge = getSentimentBadge(news, t);
     const displayTitle = getNewsDisplayTitle(news, t);
+    const hidePostText = news.isSocialPost && news.contentWarning === 'strong_language' && !showSensitivePost;
 
     return (
         <Layout showBack>
@@ -344,9 +327,9 @@ export default function NewsDetailPage() {
                     <p className="mb-4 text-xs font-bold uppercase tracking-[.14em] text-primary">{t('detail.analysisLabel')}</p>
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                         {news.isSocialPost && <Badge tone="primary">{t('detail.socialPost')}</Badge>}
-                        {news.contentWarning && <Badge tone="warning">{t('detail.strongLanguage')}</Badge>}
+                        {news.isSocialPost && news.contentWarning === 'strong_language' && <Badge tone="warning">{t('detail.strongLanguage')}</Badge>}
                         <Badge tone={credBadge.tone} dot>{credBadge.label}</Badge>
-                        <Badge tone={sentBadge.tone}>{sentBadge.label}</Badge>
+                        {sentBadge && <Badge tone={sentBadge.tone}>{sentBadge.label}</Badge>}
                         {news.highRisk && <Badge tone="danger">{t('detail.highRisk')}</Badge>}
                     </div>
                     <h1 className="text-2xl font-black leading-[1.12] tracking-[-.025em] md:text-3xl lg:text-4xl">{displayTitle}</h1>
@@ -362,9 +345,10 @@ export default function NewsDetailPage() {
                     {news.isSocialPost && news.displayText && (
                         <section className="k-card p-5 md:p-6">
                             <h2 className="k-label mb-3">{t('detail.socialPostText')}</h2>
-                            <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">
-                                {news.displayText}
-                            </p>
+                            {hidePostText ? <div className="rounded-xl bg-[color:var(--color-surface-soft)] p-4">
+                                <p className="text-sm text-[color:var(--color-ink-soft)]">{t('detail.postHiddenNotice')}</p>
+                                <button type="button" className="mt-3 text-sm font-bold text-primary underline underline-offset-2" onClick={() => setShowSensitivePost(true)}>{t('detail.showPostText')}</button>
+                            </div> : <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">{news.displayText}</p>}
                             {news.externalLinks?.length > 0 && (
                                 <div className="mt-4 border-t border-[color:var(--color-border)] pt-4">
                                     <h3 className="mb-2 text-xs font-bold uppercase tracking-[.14em] text-[color:var(--color-ink-mute)]">{t('detail.detectedLinks')}</h3>
@@ -381,7 +365,7 @@ export default function NewsDetailPage() {
                             )}
                         </section>
                     )}
-                    {news.summary && (
+                    {news.summary && !hidePostText && (
                         <section className="k-card p-5 md:p-6">
                             <h2 className="k-label mb-3">{news.isSocialPost ? t('detail.contextSummary') : t('detail.summaryTitle')}</h2>
                             <p className="text-[color:var(--color-ink-soft)] leading-relaxed whitespace-pre-wrap break-words">
@@ -482,14 +466,14 @@ export default function NewsDetailPage() {
                                     {news.fakeScorePercent ?? Math.round((news.fakeScore ?? 0) * 100)}%
                                 </dd>
                             </div>
-                            <div>
+                            {news.sentimentLabel && <div>
                                 <dt className="text-[color:var(--color-ink-mute)] text-xs">
                                     {t('detail.sentiment')}
                                 </dt>
                                 <dd className="font-semibold">
                                     {getSentimentLabel(news, t)}
                                 </dd>
-                            </div>
+                            </div>}
                             <div>
                                 <dt className="text-[color:var(--color-ink-mute)] text-xs">
                                     {t('detail.primarySource')}
@@ -503,16 +487,6 @@ export default function NewsDetailPage() {
                     <section className="k-card p-5">
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="k-label">{t('detail.relatedTopics')}</h3>
-                            {isModerator && news.predictionId && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={sourcesLoading}
-                                    onClick={handleRegenerateSources}
-                                >
-                                    {t('detail.regenerateSources')}
-                                </Button>
-                            )}
                         </div>
                         {sourcesLoading ? (
                             <p className="text-sm text-[color:var(--color-ink-mute)]">

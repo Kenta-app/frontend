@@ -109,6 +109,7 @@
     "noResults": "No hay noticias para este filtro",
     "prevPage": "Anterior",
     "nextPage": "Siguiente",
+    "loadMore": "Cargar más noticias",
     "pageOf": "Página {page} de {total}",
     "search": {
       "filters": "Filtros",
@@ -160,6 +161,8 @@
     "socialPost": "Publicación en X",
     "socialPostBy": "Publicación de @{account}",
     "strongLanguage": "Lenguaje sensible",
+    "postHiddenNotice": "Esta publicación de X contiene lenguaje fuerte. El texto está oculto; puedes verlo si lo deseas.",
+    "showPostText": "Mostrar texto de la publicación",
     "socialPostText": "Texto de la publicación",
     "contextSummary": "Resumen del contexto",
     "detectedLinks": "Enlaces detectados"
