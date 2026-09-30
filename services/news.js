@@ -2,15 +2,19 @@
 import { request } from '../lib/apiClient';
 import { mapNewsItem } from '../lib/mappers/news';
 
-export async function fetchNews({ page = 1, pageSize = 20, sourceId } = {}) {
+export async function fetchNews({ page = 1, pageSize = 20, sourceId, title, timeRange, cursor } = {}) {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (sourceId != null) params.set('sourceId', String(sourceId));
+    if (title) params.set('title', title);
+    if (timeRange && timeRange !== 'all') params.set('timeRange', timeRange);
+    if (cursor) params.set('cursor', cursor);
     const data = await request(`/news?${params}`);
     return {
         items: (data.items || []).map(mapNewsItem),
         page: data.page,
         pageSize: data.pageSize,
         count: data.count,
+        nextCursor: data.nextCursor || null,
     };
 }
 
