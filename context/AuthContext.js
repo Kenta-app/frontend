@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { apiLogin, apiRegister, apiUpdateProfile, apiVerifyEmail } from '../services/api';
 import { setAuthUserId } from '../lib/apiClient';
 import { isAdminRole, isModeratorRole } from '../lib/mappers/user';
@@ -21,12 +21,15 @@ const AuthContext = createContext({
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const storageMode = useRef('session');
 
     useEffect(() => {
         try {
-            const raw = window.localStorage.getItem(STORAGE_KEY);
+            const sessionRaw = window.sessionStorage.getItem(STORAGE_KEY);
+            const raw = sessionRaw || window.localStorage.getItem(STORAGE_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw);
+                storageMode.current = sessionRaw ? 'session' : 'local';
                 setUser(parsed);
                 setAuthUserId(parsed.userId ?? parsed.id);
             }
@@ -37,21 +40,26 @@ export function AuthProvider({ children }) {
         }
     }, []);
 
-    const persist = useCallback((nextUser) => {
+    const persist = useCallback((nextUser, remember = storageMode.current === 'local') => {
         setUser(nextUser);
         const uid = nextUser?.userId ?? nextUser?.id ?? null;
         setAuthUserId(uid);
         try {
-            if (nextUser) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
-            else window.localStorage.removeItem(STORAGE_KEY);
+            window.localStorage.removeItem(STORAGE_KEY);
+            window.sessionStorage.removeItem(STORAGE_KEY);
+            if (nextUser) {
+                storageMode.current = remember ? 'local' : 'session';
+                const storage = remember ? window.localStorage : window.sessionStorage;
+                storage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
+            }
         } catch {
             /* noop */
         }
     }, []);
 
-    const login = useCallback(async (credentials) => {
+    const login = useCallback(async (credentials, { remember = false } = {}) => {
         const authenticatedUser = await apiLogin(credentials);
-        persist(authenticatedUser);
+        persist(authenticatedUser, remember);
         return authenticatedUser;
     }, [persist]);
 
@@ -59,7 +67,7 @@ export function AuthProvider({ children }) {
 
     const verifyEmail = useCallback(async ({ email, code }) => {
         const verifiedUser = await apiVerifyEmail({ email, code });
-        persist(verifiedUser);
+        persist(verifiedUser, false);
         return verifiedUser;
     }, [persist]);
 

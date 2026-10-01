@@ -51,6 +51,14 @@ export default function Navbar({ showBack = false, variant = 'default' }) {
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)]/90 px-4 backdrop-blur-xl md:hidden">
             <div className="flex items-center gap-2">{showBack && <button type="button" onClick={() => router.back()} aria-label={t('common.back')} className="grid h-9 w-9 place-items-center rounded-xl text-[color:var(--color-ink-soft)]">←</button>}<Link href={isAdmin ? '/admin/analytics' : '/home'}><Brand/></Link></div><Link href="/profile"><Avatar initials={user.initials || 'JP'} size="sm"/></Link>
         </header>
+        <nav aria-label={t('common.navigation')} className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[color:var(--color-border)] bg-[color:var(--color-surface)]/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+            {(isAdmin ? [
+                { href: '/admin/analytics', type: 'analytics', label: t('admin.analytics.nav'), active: isAnalytics },
+            ] : [
+                { href: '/home', type: 'news', label: t('common.navNews'), active: isHome },
+                { href: '/saved', type: 'saved', label: t('common.navSaved'), active: isSaved },
+            ]).concat([{ href: '/settings', type: 'settings', label: t('profile.settings'), active: isSettings }]).map((item) => <Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-bold ${item.active ? 'text-primary' : 'text-[color:var(--color-ink-soft)]'}`}><NavIcon type={item.type}/><span className="truncate">{item.label}</span></Link>)}
+        </nav>
     </>;
 
     return <header className="sticky top-0 z-30 border-b border-[color:var(--color-border)] bg-[color:var(--color-surface)]/85 backdrop-blur-xl"><div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between px-4 md:px-6"><Link href="/"><Brand/></Link><div className="flex items-center gap-2">{variant === 'register' ? <Button variant="outline" size="sm" onClick={() => router.push('/login')}>{t('common.alreadyHaveAccount')}</Button> : variant === 'login' ? <Button variant="outline" size="sm" onClick={() => router.push('/register')}>{t('common.noAccount')}</Button> : <><Button variant="outline" size="sm" onClick={() => router.push('/login')}>{t('common.login')}</Button><Button size="sm" onClick={() => router.push('/register')}>{t('common.register')}</Button></>}</div></div></header>;

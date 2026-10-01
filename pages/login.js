@@ -22,7 +22,7 @@ export default function LoginPage() {
         setError(null);
         setLoading(true);
         try {
-            const user = await login({ email: form.email, password: form.password });
+            const user = await login({ email: form.email, password: form.password }, { remember: form.remember });
             router.push(getPostAuthPath(user));
         } catch (err) {
             if (err?.code === 'EMAIL_NOT_VERIFIED') {
@@ -78,9 +78,6 @@ export default function LoginPage() {
                                 />
                                 <span>{t('auth.login.remember')}</span>
                             </label>
-                            <a href="#" className="text-primary font-semibold hover:underline">
-                                {t('auth.login.forgot')}
-                            </a>
                         </div>
                         {error && <p className="text-danger text-sm">{error}</p>}
                         <Button type="submit" size="lg" disabled={loading} className="mt-2">

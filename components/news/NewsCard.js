@@ -28,7 +28,7 @@ export default function NewsCard({ news, variant = 'list', featured = false }) {
                 <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
                 <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">{news.source}</span>
             </div>}
-            <div className={clsx('flex min-w-0 flex-col', featured ? 'justify-center p-6 md:p-8' : 'p-5')}>
+            <div className={clsx('flex min-w-0 flex-col', featured ? 'justify-center p-6 md:p-8' : grid ? 'p-3 sm:p-5' : 'p-5')}>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                     {news.isSocialPost && <Badge tone="primary">{t('detail.socialPost')}</Badge>}
                     {hidePostText && <Badge tone="warning">{t('detail.strongLanguage')}</Badge>}
@@ -36,7 +36,7 @@ export default function NewsCard({ news, variant = 'list', featured = false }) {
                     {sent && <Badge tone={sent.tone}>{sent.label}</Badge>}
                     <span className="text-xs text-[color:var(--color-ink-mute)]">{formatRelativeTime(news.time, i18n)}</span>
                 </div>
-                <h2 className={clsx('font-black leading-[1.16] tracking-[-.02em] transition group-hover:text-primary', featured ? 'text-2xl md:text-3xl' : grid ? 'text-lg' : 'text-lg md:text-xl')}>{displayTitle}</h2>
+                <h2 className={clsx('font-black leading-[1.16] tracking-[-.02em] transition group-hover:text-primary', featured ? 'text-2xl md:text-3xl' : grid ? 'text-sm sm:text-lg' : 'text-lg md:text-xl')}>{displayTitle}</h2>
                 {hidePostText ? <p className="mt-3 text-sm leading-relaxed text-[color:var(--color-ink-soft)]">{t('detail.postHiddenNotice')}</p> : news.leadText && <p className={clsx('mt-3 text-sm leading-relaxed text-[color:var(--color-ink-soft)]', featured ? 'line-clamp-4' : 'line-clamp-2')}>{news.leadText}</p>}
                 <div className={clsx('mt-5 flex items-center justify-between gap-3', !featured && 'mt-auto pt-5')}>
                     {news.sourceAccount ? <span className="truncate text-xs font-semibold text-[color:var(--color-ink-mute)]">@{String(news.sourceAccount).replace(/^@/, '')}</span> : <span />}

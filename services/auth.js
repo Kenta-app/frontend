@@ -49,3 +49,10 @@ export async function apiResendVerification({ email }) {
         body: { email },
     });
 }
+
+export async function apiChangePassword({ email, currentPassword, newPassword }) {
+    return request('/auth/change-password', {
+        method: 'POST',
+        body: { email, currentPassword, newPassword },
+    });
+}
