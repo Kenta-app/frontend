@@ -1,9 +1,11 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
 import Toggle from '../components/ui/Toggle';
+import Input from '../components/ui/Input';
+import { apiChangePassword } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
@@ -40,7 +42,12 @@ export default function SettingsPage() {
     const router = useRouter();
     const { t, locale, setLocale } = useI18n();
     const { theme, toggleTheme } = useTheme();
-    const { user, logout, loading } = useAuth();
+    const { user, loading } = useAuth();
+    const [showPasswordForm, setShowPasswordForm] = useState(false);
+    const [passwords, setPasswords] = useState({ current: '', next: '', confirm: '' });
+    const [passwordBusy, setPasswordBusy] = useState(false);
+    const [passwordError, setPasswordError] = useState('');
+    const [passwordSuccess, setPasswordSuccess] = useState(false);
 
     useEffect(() => {
         if (!loading && !user) router.replace('/login');
@@ -48,10 +55,24 @@ export default function SettingsPage() {
 
     if (!user) return null;
 
-    const handleDelete = () => {
-        if (typeof window !== 'undefined' && window.confirm(t('settings.deleteAccount'))) {
-            logout();
-            router.push('/');
+    const handlePasswordChange = async (event) => {
+        event.preventDefault();
+        setPasswordError('');
+        setPasswordSuccess(false);
+        if (passwords.next !== passwords.confirm) {
+            setPasswordError(t('auth.register.passwordMismatch'));
+            return;
+        }
+        setPasswordBusy(true);
+        try {
+            await apiChangePassword({ email: user.email, currentPassword: passwords.current, newPassword: passwords.next });
+            setPasswords({ current: '', next: '', confirm: '' });
+            setShowPasswordForm(false);
+            setPasswordSuccess(true);
+        } catch (err) {
+            setPasswordError(err?.message || 'Error');
+        } finally {
+            setPasswordBusy(false);
         }
     };
 
@@ -79,10 +100,18 @@ export default function SettingsPage() {
                         title={t('settings.changePassword')}
                         desc={t('settings.changePasswordDesc')}
                     >
-                        <Button variant="outline" size="sm">
+                        <Button variant="outline" size="sm" onClick={() => { setShowPasswordForm((open) => !open); setPasswordError(''); setPasswordSuccess(false); }} aria-expanded={showPasswordForm}>
                             {t('settings.change')}
                         </Button>
                     </Row>
+                    {passwordSuccess && <p role="status" className="py-3 text-sm text-success">{t('settings.passwordChanged')}</p>}
+                    {showPasswordForm && <form onSubmit={handlePasswordChange} className="flex flex-col gap-4 py-5">
+                        <Input label={t('settings.currentPassword')} type="password" name="currentPassword" autoComplete="current-password" value={passwords.current} onChange={(event) => setPasswords((value) => ({ ...value, current: event.target.value }))} required />
+                        <Input label={t('settings.newPassword')} type="password" name="newPassword" autoComplete="new-password" minLength={8} maxLength={128} value={passwords.next} onChange={(event) => setPasswords((value) => ({ ...value, next: event.target.value }))} required />
+                        <Input label={t('settings.confirmPassword')} type="password" name="confirmPassword" autoComplete="new-password" value={passwords.confirm} onChange={(event) => setPasswords((value) => ({ ...value, confirm: event.target.value }))} required />
+                        {passwordError && <p role="alert" className="text-sm text-danger">{passwordError}</p>}
+                        <Button type="submit" size="sm" disabled={passwordBusy} className="self-start">{passwordBusy ? t('common.loading') : t('settings.savePassword')}</Button>
+                    </form>}
                 </Section>
 
                 <Section title={t('settings.content')} desc={t('settings.contentDesc')} icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" strokeLinecap="round"/></svg>}>
@@ -115,9 +144,7 @@ export default function SettingsPage() {
                             <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-100 text-danger dark:bg-red-950/50"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><path d="M12 9v4m0 4h.01M10.3 4.4 2.5 18a1.3 1.3 0 0 0 1.1 2h16.8a1.3 1.3 0 0 0 1.1-2L13.7 4.4a2 2 0 0 0-3.4 0Z" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
                             <div><h2 className="text-sm font-extrabold text-[color:var(--color-ink)]">{t('settings.dangerZone')}</h2><p className="mt-1 max-w-xl text-xs leading-relaxed text-[color:var(--color-ink-soft)]">{t('settings.deleteAccountDesc')}</p></div>
                         </div>
-                        <Button variant="dangerOutline" size="sm" className="shrink-0" onClick={handleDelete}>
-                            {t('settings.deleteAccountShort')}
-                        </Button>
+                        <span className="text-xs font-semibold text-[color:var(--color-ink-soft)]">{t('settings.deleteAccountUnavailable')}</span>
                     </div>
                 </section>
             </div>

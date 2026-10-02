@@ -129,7 +129,7 @@ export default function HomePage() {
             ) : items.length > 0 && (
                 <div className="flex flex-col gap-5">
                     <NewsCard news={items[0]} variant={viewMode} featured />
-                    <div className={viewMode === 'grid' ? 'grid grid-cols-1 gap-4 md:grid-cols-2' : 'flex flex-col gap-4'}>
+                    <div className={viewMode === 'grid' ? 'grid grid-cols-2 gap-3 sm:gap-4' : 'flex flex-col gap-4'}>
                         {items.slice(1).map((item) => <NewsCard key={item.id} news={item} variant={viewMode} />)}
                     </div>
                 </div>
