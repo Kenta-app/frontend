@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { postSession } from '../services/api';
-import { initializeInteractionQueue } from '../services/interactions';
+import { createClientEventId, initializeInteractionQueue } from '../services/interactions';
 import { canTrackInteractions } from '../lib/mappers/user';
-import { formatDateTimeForApi } from '../lib/time';
+import { formatUtcDateTimeForApi } from '../lib/time';
 
 const FLUSH_INTERVAL_MS = 180_000;
 const MIN_SESSION_SEC = 5;
@@ -11,54 +11,75 @@ const MIN_SESSION_SEC = 5;
 export default function SessionTracker() {
     const { user, getUserId } = useAuth();
     const sessionStart = useRef(null);
+    const activeStart = useRef(null);
+    const activeTimeMs = useRef(0);
+    const lastFlushedSec = useRef(0);
+    const sessionId = useRef(null);
     const flushTimer = useRef(null);
 
     useEffect(() => {
         if (!canTrackInteractions(user)) return undefined;
         initializeInteractionQueue();
 
-        const resetTimer = () => {
-            sessionStart.current = Date.now();
+        sessionStart.current = Date.now();
+        activeStart.current = document.visibilityState === 'visible' ? Date.now() : null;
+        activeTimeMs.current = 0;
+        lastFlushedSec.current = 0;
+        sessionId.current = createClientEventId('session');
+
+        const pauseActiveTimer = () => {
+            if (activeStart.current == null) return;
+            activeTimeMs.current += Date.now() - activeStart.current;
+            activeStart.current = null;
         };
 
-        const flushSession = (force = false) => {
+        const resumeActiveTimer = () => {
+            if (activeStart.current == null) activeStart.current = Date.now();
+        };
+
+        const flushSession = () => {
             if (!sessionStart.current) return;
-            const durationSec = Math.max(0, Math.round((Date.now() - sessionStart.current) / 1000));
-            if (!force && durationSec < MIN_SESSION_SEC) return;
+            if (activeStart.current != null) {
+                activeTimeMs.current += Date.now() - activeStart.current;
+                activeStart.current = Date.now();
+            }
+            const durationSec = Math.max(0, Math.round(activeTimeMs.current / 1000));
+            if (durationSec < MIN_SESSION_SEC || durationSec <= lastFlushedSec.current) return;
 
             postSession({
                 timeSpentSec: durationSec,
-                startedAt: formatDateTimeForApi(new Date(sessionStart.current)),
+                startedAt: formatUtcDateTimeForApi(new Date(sessionStart.current)),
+                sessionId: sessionId.current,
                 userId: getUserId(),
             });
-            resetTimer();
+            lastFlushedSec.current = durationSec;
         };
 
-        resetTimer();
-
-        flushTimer.current = window.setInterval(() => flushSession(false), FLUSH_INTERVAL_MS);
+        flushTimer.current = window.setInterval(flushSession, FLUSH_INTERVAL_MS);
 
         const onVisibilityChange = () => {
             if (document.visibilityState === 'hidden') {
-                flushSession(true);
+                pauseActiveTimer();
+                flushSession();
             } else {
-                resetTimer();
+                resumeActiveTimer();
             }
         };
 
-        const onPageHide = () => flushSession(true);
-        const onBeforeUnload = () => flushSession(true);
+        const onPageHide = () => {
+            pauseActiveTimer();
+            flushSession();
+        };
 
         document.addEventListener('visibilitychange', onVisibilityChange);
         window.addEventListener('pagehide', onPageHide);
-        window.addEventListener('beforeunload', onBeforeUnload);
 
         return () => {
-            flushSession(true);
+            pauseActiveTimer();
+            flushSession();
             if (flushTimer.current) window.clearInterval(flushTimer.current);
             document.removeEventListener('visibilitychange', onVisibilityChange);
             window.removeEventListener('pagehide', onPageHide);
-            window.removeEventListener('beforeunload', onBeforeUnload);
         };
     }, [user, getUserId]);
 

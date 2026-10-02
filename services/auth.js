@@ -2,10 +2,10 @@
 import { request } from '../lib/apiClient';
 import { mapUser } from '../lib/mappers/user';
 
-export async function apiLogin({ email, password }) {
+export async function apiLogin({ email, password, remember = false }) {
     const data = await request('/auth/login', {
         method: 'POST',
-        body: { email, password },
+        body: { email, password, remember },
     });
     return mapUser(data);
 }
@@ -50,9 +50,19 @@ export async function apiResendVerification({ email }) {
     });
 }
 
-export async function apiChangePassword({ email, currentPassword, newPassword }) {
+export async function apiChangePassword({ currentPassword, newPassword }) {
     return request('/auth/change-password', {
         method: 'POST',
-        body: { email, currentPassword, newPassword },
+        auth: true,
+        body: { currentPassword, newPassword },
     });
+}
+
+export async function apiGetCurrentUser() {
+    const data = await request('/auth/me', { auth: true });
+    return mapUser(data);
+}
+
+export async function apiLogout() {
+    return request('/auth/logout', { method: 'POST', auth: true });
 }

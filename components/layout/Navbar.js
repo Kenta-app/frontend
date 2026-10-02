@@ -28,7 +28,7 @@ export default function Navbar({ showBack = false, variant = 'default' }) {
     const isProfile = router.pathname === '/profile' || router.pathname === '/profile/edit';
     const isSettings = router.pathname === '/settings';
     const isAnalytics = router.pathname.startsWith('/admin');
-    const signOut = () => { logout(); router.push('/'); };
+    const signOut = async () => { await logout(); router.push('/'); };
     const navLink = (active) => `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-all ${active ? 'bg-primary-50 text-primary-700 shadow-[inset_3px_0_0_#6B5BDB] dark:bg-primary-700/20 dark:text-primary-200' : 'text-[color:var(--color-ink-soft)] hover:bg-[color:var(--color-bg)] hover:text-[color:var(--color-ink)]'}`;
 
     if (user) return <>

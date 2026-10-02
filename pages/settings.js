@@ -65,7 +65,7 @@ export default function SettingsPage() {
         }
         setPasswordBusy(true);
         try {
-            await apiChangePassword({ email: user.email, currentPassword: passwords.current, newPassword: passwords.next });
+            await apiChangePassword({ currentPassword: passwords.current, newPassword: passwords.next });
             setPasswords({ current: '', next: '', confirm: '' });
             setShowPasswordForm(false);
             setPasswordSuccess(true);
