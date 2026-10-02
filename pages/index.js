@@ -1,8 +1,12 @@
+import { useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
+import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
+import { getPostAuthPath } from '../lib/mappers/user';
 
 function FeatureCard({ icon, title, desc }) {
     return (
@@ -16,6 +20,21 @@ function FeatureCard({ icon, title, desc }) {
 
 export default function LandingPage() {
     const { t } = useI18n();
+    const router = useRouter();
+    const { user, loading } = useAuth();
+
+    useEffect(() => {
+        if (!loading && user) router.replace(getPostAuthPath(user));
+    }, [loading, user, router]);
+
+    if (loading || user) {
+        return (
+            <div className="grid min-h-screen place-items-center bg-[color:var(--color-bg)] text-sm font-semibold text-[color:var(--color-ink-mute)]" role="status">
+                {t('common.loading')}
+            </div>
+        );
+    }
+
     return (
         <Layout maxWidth="max-w-6xl">
             <Head>
