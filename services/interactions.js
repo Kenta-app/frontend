@@ -8,6 +8,13 @@ let flushTimer = null;
 let lifecycleInitialized = false;
 let flushInProgress = false;
 
+export function createClientEventId(prefix = 'evt') {
+    const random = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    return `${prefix}-${random}`.slice(0, 64);
+}
+
 // reacción útil (1) o no útil (-1)
 export async function postReaction({ newsId, reaction, userId }) {
     return request('/interactions/reaction', {
@@ -92,7 +99,7 @@ export function enqueueInteraction(event, userId) {
 
     initializeInteractionQueue();
     const queue = readQueue(uid);
-    queue.push(event);
+    queue.push({ ...event, eventId: event.eventId || createClientEventId() });
     writeQueue(uid, queue);
 
     if (queue.length >= MAX_BATCH_SIZE) {
@@ -117,10 +124,10 @@ export async function flushInteractionQueue({ userId, keepalive = false } = {}) 
             headers: {
                 Accept: 'application/json',
                 'Content-Type': 'application/json',
-                'X-User-Id': String(uid),
             },
             body: JSON.stringify({ events }),
             keepalive,
+            credentials: 'include',
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         writeQueue(uid, readQueue(uid).slice(events.length));
@@ -131,13 +138,13 @@ export async function flushInteractionQueue({ userId, keepalive = false } = {}) 
 }
 
 // tiempo de lectura en segundos — keepalive para que no se pierda al salir
-export function postView({ newsId, timeSpentSec, userId }) {
+export function postView({ newsId, timeSpentSec, eventId, userId }) {
     const id = Number(newsId);
     const seconds = Number(timeSpentSec);
     if (!Number.isFinite(id) || !Number.isFinite(seconds) || seconds < 0) {
         return Promise.resolve();
     }
-    return enqueueInteraction({ type: 'view', newsId: id, timeSpentSec: seconds }, userId);
+    return enqueueInteraction({ type: 'view', newsId: id, timeSpentSec: seconds, eventId }, userId);
 }
 
 // click en enlace original
@@ -155,12 +162,13 @@ export function postDetailClick({ newsId, userId }) {
 }
 
 // tiempo de sesión en la app (segundos) — no lleva newsId
-export function postSession({ timeSpentSec, durationSec, startedAt, userId }) {
+export function postSession({ timeSpentSec, durationSec, startedAt, sessionId, userId }) {
     const seconds = Number(timeSpentSec ?? durationSec);
     if (!Number.isFinite(seconds) || seconds < 0) return Promise.resolve();
 
     const payload = { timeSpentSec: seconds };
     if (startedAt) payload.startedAt = startedAt;
+    if (sessionId) payload.sessionId = sessionId;
     return enqueueInteraction({ type: 'session', ...payload }, userId);
 }
 

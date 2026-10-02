@@ -1,5 +1,5 @@
 // página de detalle de noticia — ruta /news/[id]
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import Layout from '../../components/layout/Layout';
@@ -17,6 +17,7 @@ import {
     postReaction,
     deleteReaction,
     getReaction,
+    createClientEventId,
 } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../context/I18nContext';
@@ -76,7 +77,6 @@ export default function NewsDetailPage() {
     const [reaction, setReaction] = useState(null);
     const [reactionLoading, setReactionLoading] = useState(false);
     const [showSensitivePost, setShowSensitivePost] = useState(false);
-    const mountTime = useRef(null);
     const trackInteractions = canTrackInteractions(user);
 
     // carga noticia y fuentes persistidas (sin generar en cada visita)
@@ -186,33 +186,55 @@ export default function NewsDetailPage() {
     // registra tiempo de lectura al ocultar o salir del detalle
     useEffect(() => {
         if (!news?.newsId || !trackInteractions) return;
-        mountTime.current = Date.now();
         const newsId = Number(news.newsId);
         const userId = getUserId();
-        let sent = false;
+        const eventId = createClientEventId('view');
+        let activeStartedAt = document.visibilityState === 'visible' ? Date.now() : null;
+        let activeTimeMs = 0;
+        let lastSentSec = 0;
+
+        const pauseTimer = () => {
+            if (activeStartedAt == null) return;
+            activeTimeMs += Date.now() - activeStartedAt;
+            activeStartedAt = null;
+        };
+
+        const resumeTimer = () => {
+            if (activeStartedAt == null) activeStartedAt = Date.now();
+        };
 
         const sendView = () => {
-            if (sent || !mountTime.current) return;
-            const sec = Math.max(1, Math.round((Date.now() - mountTime.current) / 1000));
-            sent = true;
-            postView({ newsId, timeSpentSec: sec, userId });
+            if (activeStartedAt != null) {
+                activeTimeMs += Date.now() - activeStartedAt;
+                activeStartedAt = Date.now();
+            }
+            const sec = Math.max(0, Math.round(activeTimeMs / 1000));
+            if (sec < 1 || sec <= lastSentSec) return;
+            lastSentSec = sec;
+            postView({ newsId, timeSpentSec: sec, eventId, userId });
         };
 
         const onVisibilityChange = () => {
             if (document.visibilityState === 'hidden') {
+                pauseTimer();
                 sendView();
                 return;
             }
-            sent = false;
-            mountTime.current = Date.now();
+            resumeTimer();
+        };
+
+        const onPageHide = () => {
+            pauseTimer();
+            sendView();
         };
 
         document.addEventListener('visibilitychange', onVisibilityChange);
-        window.addEventListener('pagehide', sendView);
+        window.addEventListener('pagehide', onPageHide);
 
         return () => {
             document.removeEventListener('visibilitychange', onVisibilityChange);
-            window.removeEventListener('pagehide', sendView);
+            window.removeEventListener('pagehide', onPageHide);
+            pauseTimer();
             sendView();
         };
     }, [news?.newsId, trackInteractions, getUserId]);
