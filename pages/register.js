@@ -10,6 +10,8 @@ import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { PRIVACY_POLICY_VERSION, TERMS_VERSION } from '../lib/legal';
 
+const MAX_BIRTH_DATE = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
 export default function RegisterPage() {
     const { t } = useI18n();
     const { register } = useAuth();
@@ -86,7 +88,7 @@ export default function RegisterPage() {
                                 label={t('auth.register.birthDate')}
                                 type="date"
                                 name="birthDate"
-                                max={new Date(Date.now() - 86400000).toISOString().slice(0, 10)}
+                                max={MAX_BIRTH_DATE}
                                 value={form.birthDate}
                                 onChange={(e) => setForm({ ...form, birthDate: e.target.value })}
                                 required

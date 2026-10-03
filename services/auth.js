@@ -50,6 +50,19 @@ export async function apiResendVerification({ email }) {
     });
 }
 
+export async function apiUpdateProfile({ username, birthDate, gender }) {
+    const data = await request('/auth/profile', {
+        method: 'PATCH',
+        auth: true,
+        body: {
+            username,
+            birthDate: birthDate || null,
+            gender: gender || null,
+        },
+    });
+    return mapUser(data);
+}
+
 export async function apiChangePassword({ currentPassword, newPassword }) {
     return request('/auth/change-password', {
         method: 'POST',

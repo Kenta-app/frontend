@@ -1,9 +1,10 @@
-// interacciones de usuario — requiere header X-User-Id (auth: true)
+// Interacciones autenticadas mediante la cookie de sesión HttpOnly.
 import { request, BASE_URL, getAuthUserId } from '../lib/apiClient';
 
 const QUEUE_PREFIX = 'kenta:interaction-queue:';
 const MAX_BATCH_SIZE = 100;
 const FLUSH_INTERVAL_MS = 30_000;
+const MAX_TRACKED_DURATION_SEC = 86_400;
 let flushTimer = null;
 let lifecycleInitialized = false;
 let flushInProgress = false;
@@ -85,7 +86,14 @@ function scheduleFlush() {
 export function initializeInteractionQueue() {
     if (typeof window === 'undefined' || lifecycleInitialized) return;
     lifecycleInitialized = true;
-    const flushFinal = () => flushInteractionQueue({ keepalive: true }).catch(() => {});
+    // Defer the flush until all pagehide/visibility listeners have enqueued
+    // their final snapshots. A synchronous flush here can run before the
+    // session and reading trackers and leave their last event unsent.
+    const flushFinal = () => {
+        const run = () => flushInteractionQueue({ keepalive: true }).catch(() => {});
+        if (typeof queueMicrotask === 'function') queueMicrotask(run);
+        else Promise.resolve().then(run);
+    };
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') flushFinal();
     });
@@ -144,7 +152,12 @@ export function postView({ newsId, timeSpentSec, eventId, userId }) {
     if (!Number.isFinite(id) || !Number.isFinite(seconds) || seconds < 0) {
         return Promise.resolve();
     }
-    return enqueueInteraction({ type: 'view', newsId: id, timeSpentSec: seconds, eventId }, userId);
+    return enqueueInteraction({
+        type: 'view',
+        newsId: id,
+        timeSpentSec: Math.min(Math.round(seconds), MAX_TRACKED_DURATION_SEC),
+        eventId,
+    }, userId);
 }
 
 // click en enlace original
@@ -161,12 +174,23 @@ export function postDetailClick({ newsId, userId }) {
     return enqueueInteraction({ type: 'detail-click', newsId: id }, userId);
 }
 
+export function postRelatedSourceClick({ newsId, targetUrl, sourceName, userId }) {
+    const id = Number(newsId);
+    if (!Number.isFinite(id) || !targetUrl) return Promise.resolve();
+    return enqueueInteraction({
+        type: 'related-click',
+        newsId: id,
+        targetUrl: String(targetUrl),
+        sourceName: sourceName ? String(sourceName) : null,
+    }, userId);
+}
+
 // tiempo de sesión en la app (segundos) — no lleva newsId
 export function postSession({ timeSpentSec, durationSec, startedAt, sessionId, userId }) {
     const seconds = Number(timeSpentSec ?? durationSec);
     if (!Number.isFinite(seconds) || seconds < 0) return Promise.resolve();
 
-    const payload = { timeSpentSec: seconds };
+    const payload = { timeSpentSec: Math.min(Math.round(seconds), MAX_TRACKED_DURATION_SEC) };
     if (startedAt) payload.startedAt = startedAt;
     if (sessionId) payload.sessionId = sessionId;
     return enqueueInteraction({ type: 'session', ...payload }, userId);

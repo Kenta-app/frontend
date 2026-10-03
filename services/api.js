@@ -1,7 +1,7 @@
 // capa pública de servicios — punto de entrada para las páginas
 import { fetchNews, fetchNewsById, fetchSources } from './news';
 import { filterNewsItems } from '../lib/mappers/news';
-import { apiChangePassword, apiGetCurrentUser, apiLogin, apiLogout, apiRegister, apiResendVerification, apiVerifyEmail } from './auth';
+import { apiChangePassword, apiGetCurrentUser, apiLogin, apiLogout, apiRegister, apiResendVerification, apiUpdateProfile, apiVerifyEmail } from './auth';
 import {
     addFavorite,
     fetchFavorites,
@@ -9,15 +9,11 @@ import {
     removeFavorite,
 } from './favorites';
 
-export { apiChangePassword, apiGetCurrentUser, apiLogin, apiLogout, apiRegister, apiResendVerification, apiVerifyEmail };
+export { apiChangePassword, apiGetCurrentUser, apiLogin, apiLogout, apiRegister, apiResendVerification, apiUpdateProfile, apiVerifyEmail };
 export { fetchNews, fetchNewsById, fetchSources };
 export { addFavorite, fetchFavorites, checkFavorite, removeFavorite };
-export { createClientEventId, postView, postClick, postDetailClick, postSession, postReaction, deleteReaction, getReaction } from './interactions';
-export {
-    generateJustification,
-    getJustification,
-} from './justifications';
-export { getEngagementAnalytics, getParticipantEvents } from './analytics';
+export { createClientEventId, postView, postClick, postDetailClick, postRelatedSourceClick, postSession, postReaction, deleteReaction, getReaction } from './interactions';
+export { getChartAnalytics, getEngagementAnalytics, getParticipantEvents } from './analytics';
 
 export async function getSources() {
     return fetchSources();
@@ -43,12 +39,4 @@ export async function getSavedNews(userId, { page = 1, pageSize = 50 } = {}) {
 
 export async function deleteSavedNews(newsId, userId) {
     return removeFavorite(newsId, userId);
-}
-
-// perfil solo local
-const delay = (ms = 200) => new Promise((r) => setTimeout(r, ms));
-
-export async function apiUpdateProfile(data) {
-    await delay(200);
-    return { ...data };
 }

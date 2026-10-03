@@ -22,6 +22,7 @@ export function mapEngagementSummary(raw) {
             'detailClicks',
             'detail_clicks',
         ]),
+        totalRelatedClicks: pickNumber(source, ['totalRelatedClicks', 'total_related_clicks']),
         averageTimeSpentSec: pickNumber(source, [
             'averageTimeSpentSec',
             'average_time_spent_sec',
@@ -68,6 +69,17 @@ export async function getParticipantEvents({ participantId, fromDate, toDate, us
     if (toDate) params.set('toDate', toDate);
     const query = params.toString();
     return request(`/admin/analytics/participants/${participantId}/events${query ? `?${query}` : ''}`, {
+        auth: true,
+        userId,
+    });
+}
+
+export async function getChartAnalytics({ fromDate, toDate, userId } = {}) {
+    const params = new URLSearchParams();
+    if (fromDate) params.set('fromDate', fromDate);
+    if (toDate) params.set('toDate', toDate);
+    const query = params.toString();
+    return request(`/admin/analytics/charts${query ? `?${query}` : ''}`, {
         auth: true,
         userId,
     });
