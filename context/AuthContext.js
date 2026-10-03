@@ -66,17 +66,9 @@ export function AuthProvider({ children }) {
 
     const updateProfile = useCallback(async (data) => {
         const updatedUser = await apiUpdateProfile(data);
-        const merged = {
-            ...(user || {}),
-            ...updatedUser,
-            initials:
-                updatedUser.firstName && updatedUser.lastName
-                    ? `${updatedUser.firstName[0]}${updatedUser.lastName[0]}`.toUpperCase()
-                    : user?.initials,
-        };
-        persist(merged);
-        return merged;
-    }, [persist, user]);
+        persist(updatedUser);
+        return updatedUser;
+    }, [persist]);
 
     const getUserId = useCallback(() => user?.userId ?? user?.id ?? null, [user]);
     const isModerator = isModeratorRole(user?.role);

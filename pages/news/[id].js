@@ -8,12 +8,12 @@ import Button from '../../components/ui/Button';
 import NewsImage from '../../components/news/NewsImage';
 import {
     getNewsById,
-    getJustification,
     addFavorite,
     removeFavorite,
     checkFavorite,
     postView,
     postClick,
+    postRelatedSourceClick,
     postReaction,
     deleteReaction,
     getReaction,
@@ -29,9 +29,6 @@ import {
     getSentimentBadge,
     getSentimentLabel,
 } from '../../lib/mappers/news';
-
-const autoJustificationEnabled =
-    process.env.NEXT_PUBLIC_JUSTIFICATION_AUTO_ENABLED === 'true';
 
 function reactionStorageKey(userId, newsId) {
     return `kenta:reaction:${userId}:${newsId}`;
@@ -69,8 +66,6 @@ export default function NewsDetailPage() {
     const [loadError, setLoadError] = useState(false);
     const [sources, setSources] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [sourcesLoading, setSourcesLoading] = useState(false);
-    const [sourcesError, setSourcesError] = useState(null);
     const [isFavorite, setIsFavorite] = useState(false);
     const [favoriteLoading, setFavoriteLoading] = useState(false);
     const [favoriteError, setFavoriteError] = useState(null);
@@ -85,11 +80,10 @@ export default function NewsDetailPage() {
         let mounted = true;
         setLoading(true);
         setLoadError(false);
-        setSourcesError(null);
         setShowSensitivePost(false);
 
         getNewsById(id)
-            .then(async (n) => {
+            .then((n) => {
                 if (!mounted) return;
                 if (!n) {
                     setNews(null);
@@ -97,27 +91,8 @@ export default function NewsDetailPage() {
                     return;
                 }
                 setNews(n);
-                let resolvedSources = n.sources || [];
-                const predictionId = n.predictionId;
-                if (
-                    autoJustificationEnabled &&
-                    resolvedSources.length === 0 &&
-                    predictionId
-                ) {
-                    setSourcesLoading(true);
-                    try {
-                        const just = await getJustification(predictionId);
-                        resolvedSources = just?.sources || [];
-                    } catch (err) {
-                        if (mounted && err?.status !== 404) {
-                            setSourcesError(err?.message);
-                        }
-                    } finally {
-                        if (mounted) setSourcesLoading(false);
-                    }
-                }
                 if (mounted) {
-                    setSources(resolvedSources);
+                    setSources(n.sources || []);
                     setLoading(false);
                 }
             })
@@ -510,15 +485,7 @@ export default function NewsDetailPage() {
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="k-label">{t('detail.relatedTopics')}</h3>
                         </div>
-                        {sourcesLoading ? (
-                            <p className="text-sm text-[color:var(--color-ink-mute)]">
-                                {t('detail.sourcesLoading')}
-                            </p>
-                        ) : sourcesError ? (
-                            <p className="text-sm text-[color:var(--color-ink-mute)]">
-                                {t('detail.sourcesUnavailable')}
-                            </p>
-                        ) : sources.length === 0 ? (
+                        {sources.length === 0 ? (
                             <p className="text-sm text-[color:var(--color-ink-mute)]">
                                 {t('detail.noSources')}
                             </p>
@@ -536,6 +503,16 @@ export default function NewsDetailPage() {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm font-semibold text-primary hover:underline block"
+                                            onClick={() => {
+                                                if (trackInteractions) {
+                                                    postRelatedSourceClick({
+                                                        newsId: Number(news.newsId),
+                                                        targetUrl: s.url,
+                                                        sourceName: s.source,
+                                                        userId: getUserId(),
+                                                    });
+                                                }
+                                            }}
                                         >
                                             {s.title}
                                         </a>

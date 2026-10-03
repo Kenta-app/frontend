@@ -1,5 +1,5 @@
 // Feed de noticias — ruta /home
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Head from 'next/head';
 import Layout from '../components/layout/Layout';
 import NewsCard from '../components/news/NewsCard';
@@ -72,7 +72,7 @@ export default function HomePage() {
         return () => { active = false; };
     }, [query]);
 
-    const loadMore = () => {
+    const loadMore = useCallback(() => {
         if (!nextCursor || loading || moreInFlight.current) return;
         moreInFlight.current = true;
         const version = requestVersion.current;
@@ -96,7 +96,7 @@ export default function HomePage() {
                 moreInFlight.current = false;
                 setLoadingMore(false);
             });
-    };
+    }, [loading, nextCursor, query]);
 
     useEffect(() => {
         if (!nextCursor || loading || loadingMore || error || !sentinelRef.current || typeof IntersectionObserver === 'undefined') return;
@@ -105,7 +105,7 @@ export default function HomePage() {
         }, { rootMargin: '400px' });
         observer.observe(sentinelRef.current);
         return () => observer.disconnect();
-    }, [nextCursor, loading, loadingMore, error, query]);
+    }, [nextCursor, loading, loadingMore, error, loadMore]);
 
     return (
         <Layout>

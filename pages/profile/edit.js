@@ -15,6 +15,7 @@ export default function EditProfilePage() {
     const { t } = useI18n();
     const [form, setForm] = useState(null);
     const [saving, setSaving] = useState(false);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
         if (!authLoading && !user) router.replace('/login');
@@ -23,8 +24,6 @@ export default function EditProfilePage() {
     useEffect(() => {
         if (user && !form) {
             setForm({
-                firstName: user.firstName || '',
-                lastName: user.lastName || '',
                 email: user.email || '',
                 username: user.username || '',
                 birthDate: user.birthDate || '',
@@ -38,9 +37,12 @@ export default function EditProfilePage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSaving(true);
+        setError(null);
         try {
             await updateProfile(form);
             router.push('/profile');
+        } catch (err) {
+            setError(err?.message || t('editProfile.saveError'));
         } finally {
             setSaving(false);
         }
@@ -70,6 +72,11 @@ export default function EditProfilePage() {
                     </aside>
 
                     <div className="flex flex-col gap-7 p-6 md:p-8">
+                {error && (
+                    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+                        {error}
+                    </div>
+                )}
                 <section>
                     <div className="mb-4 flex items-center gap-3">
                         <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-50 text-primary dark:bg-primary-700/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><circle cx="12" cy="8" r="3"/><path d="M5 21a7 7 0 0 1 14 0" strokeLinecap="round"/></svg></span>
@@ -93,7 +100,8 @@ export default function EditProfilePage() {
                     name="email"
                     autoComplete="email"
                     value={form.email}
-                    onChange={update('email')}
+                    readOnly
+                    disabled
                     hint={t('editProfile.emailHint')}
                 />
                 </section>

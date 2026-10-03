@@ -4,12 +4,12 @@ import Layout from '../../components/layout/Layout';
 import Button from '../../components/ui/Button';
 import Select from '../../components/ui/Select';
 import AnalyticsCharts from '../../components/admin/AnalyticsCharts';
-import { getEngagementAnalytics, getParticipantEvents } from '../../services/api';
+import { getChartAnalytics, getEngagementAnalytics, getParticipantEvents } from '../../services/api';
 import { useAdminGuard } from '../../lib/useAdminGuard';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../context/I18nContext';
 import {
-    fetchEngagementByPeriod,
+    aggregateTimelineByPeriod,
     getAvailableYears,
     getGroupByForPreset,
     getRangeForPreset,
@@ -60,7 +60,7 @@ function downloadParticipantsCsv(participants) {
         'participantCode', 'firstActiveAt', 'lastActiveAt', 'totalSessions',
         'totalAppTimeSec', 'totalViews', 'totalReadingTimeSec',
         'totalDetailClicks', 'totalClicks', 'positiveReactions',
-        'negativeReactions', 'totalFavorites',
+        'totalRelatedClicks', 'negativeReactions', 'totalFavorites',
     ];
     const rows = [columns, ...participants.map((item) => columns.map((key) => item[key]))];
     const csv = rows.map((row) => row.map(csvCell).join(',')).join('\n');
@@ -132,22 +132,18 @@ export default function AdminAnalyticsPage() {
             const toDate = formatUtcDateTimeForApi(to);
             const userId = getUserId();
 
-            const result = await getEngagementAnalytics({ fromDate, toDate, userId });
+            const [result, charts] = await Promise.all([
+                getEngagementAnalytics({ fromDate, toDate, userId }),
+                getChartAnalytics({ fromDate, toDate, userId }),
+            ]);
             setData(result);
-
-            try {
-                const periodData = await fetchEngagementByPeriod({
-                    from,
-                    to,
-                    groupBy,
-                    locale,
-                    userId,
-                    fetchAnalytics: getEngagementAnalytics,
-                });
-                setByPeriod(periodData);
-            } catch {
-                setByPeriod([]);
-            }
+            setByPeriod(aggregateTimelineByPeriod({
+                timeline: charts?.timeline || [],
+                from,
+                to,
+                groupBy,
+                locale,
+            }));
         } catch (err) {
             setData(null);
             setByPeriod([]);
@@ -186,16 +182,6 @@ export default function AdminAnalyticsPage() {
     useEffect(() => {
         if (!ready || !fromLocal || !toLocal) return;
         loadAnalytics();
-
-        const onVisible = () => {
-            if (document.visibilityState === 'visible') loadAnalytics();
-        };
-        document.addEventListener('visibilitychange', onVisible);
-        window.addEventListener('focus', loadAnalytics);
-        return () => {
-            document.removeEventListener('visibilitychange', onVisible);
-            window.removeEventListener('focus', loadAnalytics);
-        };
     }, [ready, fromLocal, toLocal, groupBy, loadAnalytics]);
 
     if (!ready) return null;
@@ -251,6 +237,7 @@ export default function AdminAnalyticsPage() {
                         <MetricCard label={t('admin.analytics.avgSession')} value={formatDuration(summary.averageSessionSec)} />
                         <MetricCard label={t('admin.analytics.totalViews')} value={formatNumber(summary.totalViews)} />
                         <MetricCard label={t('admin.analytics.totalClicks')} value={formatNumber(summary.totalClicks)} />
+                        <MetricCard label={t('admin.analytics.totalRelatedClicks')} value={formatNumber(summary.totalRelatedClicks)} />
                         <MetricCard
                             label={t('admin.analytics.totalDetailClicks')}
                             value={formatNumber(summary.totalDetailClicks)}
