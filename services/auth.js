@@ -1,6 +1,7 @@
 // Peticiones de autenticación.
 import { request } from '../lib/apiClient';
 import { mapUser } from '../lib/mappers/user';
+import { flushInteractionQueue } from './interactions';
 
 export async function apiLogin({ email, password, remember = false }) {
     const data = await request('/auth/login', {
@@ -76,6 +77,14 @@ export async function apiGetCurrentUser() {
     return mapUser(data);
 }
 
-export async function apiLogout() {
+export async function apiLogout({ userId } = {}) {
+    // Batch telemetry is intentionally delayed to reduce requests. Flush it
+    // while the authentication cookie is still valid so a quick account
+    // switch cannot strand the previous user's events in localStorage.
+    try {
+        await flushInteractionQueue({ userId, keepalive: true });
+    } catch {
+        // Telemetry must never prevent a user from signing out.
+    }
     return request('/auth/logout', { method: 'POST', auth: true });
 }
