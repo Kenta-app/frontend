@@ -24,6 +24,7 @@ export default function RegisterPage() {
         birthDate: '',
         gender: '',
         acceptedTerms: false,
+        studyReminderOptIn: false,
     });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -52,6 +53,7 @@ export default function RegisterPage() {
                 acceptedTerms: form.acceptedTerms,
                 termsVersion: TERMS_VERSION,
                 privacyPolicyVersion: PRIVACY_POLICY_VERSION,
+                studyReminderOptIn: form.studyReminderOptIn,
             });
             router.push(`/verify-email?email=${encodeURIComponent(result.email)}`);
         } catch (err) {
@@ -151,6 +153,16 @@ export default function RegisterPage() {
                                     {t('auth.register.privacyLink')}
                                 </Link>
                             </span>
+                        </label>
+
+                        <label className="flex items-start gap-2 text-sm text-[color:var(--color-ink-soft)]">
+                            <input
+                                type="checkbox"
+                                checked={form.studyReminderOptIn}
+                                onChange={(e) => setForm({ ...form, studyReminderOptIn: e.target.checked })}
+                                className="accent-primary mt-1"
+                            />
+                            <span>{t('auth.register.studyReminderOptIn')}</span>
                         </label>
 
                         {error && <p className="text-danger text-sm">{error}</p>}
