@@ -5,6 +5,10 @@ const QUEUE_PREFIX = 'kenta:interaction-queue:';
 const MAX_BATCH_SIZE = 100;
 const FLUSH_INTERVAL_MS = 30_000;
 const MAX_TRACKED_DURATION_SEC = 86_400;
+// The API rejects tracking timestamps older than two days. Use a one-hour
+// safety margin so a stale offline event cannot invalidate the whole batch.
+const MAX_QUEUE_EVENT_AGE_MS = 47 * 60 * 60 * 1000;
+const MAX_FUTURE_SKEW_MS = 4 * 60 * 1000;
 let flushTimer = null;
 let lifecycleInitialized = false;
 let flushInProgress = false;
@@ -75,6 +79,42 @@ function writeQueue(userId, events) {
     }
 }
 
+function parseQueueTimestamp(value) {
+    if (!value) return Number.NaN;
+    const raw = String(value);
+    const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+    return Date.parse(hasTimezone ? raw : `${raw}Z`);
+}
+
+export function prepareQueuedEvents(events, nowMs = Date.now()) {
+    const queue = [];
+    const payload = [];
+    let dropped = 0;
+
+    for (const event of Array.isArray(events) ? events : []) {
+        const queuedAtMs = event.queuedAt ? parseQueueTimestamp(event.queuedAt) : null;
+        const startedAtMs = event.type === 'session' && event.startedAt
+            ? parseQueueTimestamp(event.startedAt)
+            : null;
+        const timestamps = [queuedAtMs, startedAtMs].filter((value) => value != null);
+        const invalid = timestamps.some(
+            (value) => !Number.isFinite(value)
+                || value < nowMs - MAX_QUEUE_EVENT_AGE_MS
+                || value > nowMs + MAX_FUTURE_SKEW_MS
+        );
+        if (invalid) {
+            dropped += 1;
+            continue;
+        }
+
+        queue.push(event);
+        const { queuedAt: _queuedAt, ...requestEvent } = event;
+        payload.push(requestEvent);
+    }
+
+    return { queue, payload, dropped };
+}
+
 function scheduleFlush() {
     if (typeof window === 'undefined' || flushTimer) return;
     flushTimer = window.setTimeout(() => {
@@ -107,7 +147,11 @@ export function enqueueInteraction(event, userId) {
 
     initializeInteractionQueue();
     const queue = readQueue(uid);
-    queue.push({ ...event, eventId: event.eventId || createClientEventId() });
+    queue.push({
+        ...event,
+        eventId: event.eventId || createClientEventId(),
+        queuedAt: event.queuedAt || new Date().toISOString(),
+    });
     writeQueue(uid, queue);
 
     if (queue.length >= MAX_BATCH_SIZE) {
@@ -121,9 +165,13 @@ export async function flushInteractionQueue({ userId, keepalive = false } = {}) 
     const uid = userId ?? getAuthUserId();
     if (!uid || flushInProgress) return;
 
-    const queue = readQueue(uid);
-    if (!queue.length) return;
-    const events = queue.slice(0, MAX_BATCH_SIZE);
+    const storedQueue = readQueue(uid);
+    if (!storedQueue.length) return;
+    const prepared = prepareQueuedEvents(storedQueue);
+    if (prepared.dropped) writeQueue(uid, prepared.queue);
+    if (!prepared.queue.length) return;
+    const queuedEvents = prepared.queue.slice(0, MAX_BATCH_SIZE);
+    const events = prepared.payload.slice(0, MAX_BATCH_SIZE);
     flushInProgress = true;
 
     try {
@@ -138,7 +186,7 @@ export async function flushInteractionQueue({ userId, keepalive = false } = {}) 
             credentials: 'include',
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        writeQueue(uid, readQueue(uid).slice(events.length));
+        writeQueue(uid, readQueue(uid).slice(queuedEvents.length));
     } finally {
         flushInProgress = false;
         if (readQueue(uid).length) scheduleFlush();
