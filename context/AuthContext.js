@@ -61,8 +61,9 @@ export function AuthProvider({ children }) {
     }, [persist]);
 
     const logout = useCallback(async () => {
-        try { await apiLogout(); } finally { persist(null); }
-    }, [persist]);
+        const userId = user?.userId ?? user?.id ?? null;
+        try { await apiLogout({ userId }); } finally { persist(null); }
+    }, [persist, user]);
 
     const updateProfile = useCallback(async (data) => {
         const updatedUser = await apiUpdateProfile(data);
