@@ -20,6 +20,7 @@ export async function apiRegister({
     acceptedTerms,
     termsVersion,
     privacyPolicyVersion,
+    studyReminderOptIn = false,
 }) {
     return request('/auth/register', {
         method: 'POST',
@@ -32,6 +33,7 @@ export async function apiRegister({
             acceptedTerms,
             termsVersion,
             privacyPolicyVersion,
+            studyReminderOptIn,
         },
     });
 }
