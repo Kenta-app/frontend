@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { postSession } from '../services/api';
 import { createClientEventId, initializeInteractionQueue } from '../services/interactions';
 import { canTrackInteractions } from '../lib/mappers/user';
-import { formatUtcDateTimeForApi } from '../lib/time';
 
 const FLUSH_INTERVAL_MS = 180_000;
 const MIN_SESSION_SEC = 5;
@@ -48,7 +47,7 @@ export default function SessionTracker() {
 
             postSession({
                 timeSpentSec: durationSec,
-                startedAt: formatUtcDateTimeForApi(new Date(sessionStart.current)),
+                startedAt: new Date(sessionStart.current).toISOString(),
                 sessionId: sessionId.current,
                 userId: getUserId(),
             });
