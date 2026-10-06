@@ -17,7 +17,13 @@ export default function ProfilePage() {
     const { t, locale } = useI18n();
     useEffect(() => { if (!loading && !user) router.replace('/login'); }, [loading, user, router]);
     if (!user) return null;
-    const gender = user.gender === 'female' ? t('editProfile.genderFemale') : user.gender === 'male' ? t('editProfile.genderMale') : user.gender;
+    const genderLabels = {
+        female: t('editProfile.genderFemale'),
+        male: t('editProfile.genderMale'),
+        other: t('editProfile.genderOther'),
+        prefer_not_to_say: t('editProfile.genderPreferNotToSay'),
+    };
+    const gender = genderLabels[user.gender] || user.gender;
     const birthDate = user.birthDate ? new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(user.birthDate)) : '—';
 
     return <Layout maxWidth="max-w-4xl">

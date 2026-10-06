@@ -138,11 +138,11 @@
   "detail": {
     "analysisLabel": "News analysis",
     "contextReady": "Signals estimated by Kenta",
-    "wasUseful": "Was this analysis helpful?",
-    "feedbackHint": "Your feedback helps improve Kenta",
+    "wasUseful": "Was Kenta's complete analysis helpful for understanding this article?",
+    "feedbackHint": "Consider the summary, model signals, and related sources together",
     "summaryTitle": "NEWS SUMMARY",
-    "useful": "Useful",
-    "notUseful": "Not useful",
+    "useful": "Yes, it was helpful",
+    "notUseful": "It was not helpful",
     "save": "Save article",
     "saved": "Saved",
     "loginToSave": "Sign in to save articles",
@@ -205,6 +205,8 @@
     ,"genderPlaceholder": "Select an option"
     ,"genderFemale": "Female"
     ,"genderMale": "Male"
+    ,"genderOther": "Other"
+    ,"genderPreferNotToSay": "Prefer not to answer"
   },
   "settings": {
     "appearanceDesc": "Adjust how your account looks and stays protected",
@@ -329,8 +331,8 @@
       "totalSessions": "Sessions",
       "totalAppTime": "Total app time",
       "avgSession": "Average session duration",
-      "reactions": "Helpful / not helpful",
-      "reactionsHint": "Positive / negative reactions",
+      "reactions": "Helpful / unhelpful analysis",
+      "reactionsHint": "Positive / negative ratings of Kenta's complete analysis",
       "favorites": "Current saves",
       "participants": "Activity by participant",
       "participantsHint": "Pseudonymized identifiers; email addresses are not shown.",

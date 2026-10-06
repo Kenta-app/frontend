@@ -138,11 +138,11 @@
   "detail": {
     "analysisLabel": "Análisis de la noticia",
     "contextReady": "Señales estimadas por Kenta",
-    "wasUseful": "¿Este análisis te ayudó?",
-    "feedbackHint": "Tu opinión mejora Kenta",
+    "wasUseful": "¿El análisis completo de Kenta te resultó útil para comprender esta noticia?",
+    "feedbackHint": "Evalúa en conjunto el resumen, las señales del modelo y las fuentes relacionadas",
     "summaryTitle": "RESUMEN DE LA NOTICIA",
-    "useful": "Útil",
-    "notUseful": "No útil",
+    "useful": "Sí, fue útil",
+    "notUseful": "No fue útil",
     "save": "Guardar noticia",
     "saved": "Guardada",
     "loginToSave": "Inicia sesión para guardar noticias",
@@ -205,6 +205,8 @@
     ,"genderPlaceholder": "Selecciona una opción"
     ,"genderFemale": "Femenino"
     ,"genderMale": "Masculino"
+    ,"genderOther": "Otro"
+    ,"genderPreferNotToSay": "Prefiero no responder"
   },
   "settings": {
     "appearanceDesc": "Ajusta cómo se ve y se protege tu cuenta",
@@ -329,8 +331,8 @@
       "totalSessions": "Sesiones",
       "totalAppTime": "Tiempo total en la app",
       "avgSession": "Duración media de sesión",
-      "reactions": "Útil / no útil",
-      "reactionsHint": "Reacciones positivas / negativas",
+      "reactions": "Análisis útil / no útil",
+      "reactionsHint": "Valoraciones positivas / negativas del análisis completo de Kenta",
       "favorites": "Guardados actuales",
       "participants": "Actividad por participante",
       "participantsHint": "Identificadores seudonimizados; no se muestran correos.",
