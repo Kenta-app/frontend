@@ -125,6 +125,8 @@ export default function EditProfilePage() {
                         options={[
                             { value: 'female', label: t('editProfile.genderFemale') },
                             { value: 'male', label: t('editProfile.genderMale') },
+                            { value: 'other', label: t('editProfile.genderOther') },
+                            { value: 'prefer_not_to_say', label: t('editProfile.genderPreferNotToSay') },
                         ]}
                     />
                 </div>
