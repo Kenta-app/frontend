@@ -16,6 +16,7 @@ function NavIcon({ type }) {
     if (type === 'saved') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" strokeLinecap="round" strokeLinejoin="round"/></svg>;
     if (type === 'settings') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1A7 7 0 0 0 15 6.2L14.7 3h-4L10 6a7 7 0 0 0-1.6.9l-2.4-1-2 3.4L6 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.6.9l.5 3.2h4l.5-3.2a7 7 0 0 0 1.6-.9l2.4 1 2-3.4-2-1.5a7 7 0 0 0 .1-1Z" strokeLinecap="round" strokeLinejoin="round"/></svg>;
     if (type === 'analytics') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+    if (type === 'logout') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
     return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4Zm3 4h7m-7 4h7m-7 4h4" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
@@ -58,6 +59,7 @@ export default function Navbar({ showBack = false, variant = 'default' }) {
                 { href: '/home', type: 'news', label: t('common.navNews'), active: isHome },
                 { href: '/saved', type: 'saved', label: t('common.navSaved'), active: isSaved },
             ]).concat([{ href: '/settings', type: 'settings', label: t('profile.settings'), active: isSettings }]).map((item) => <Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined} className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-bold ${item.active ? 'text-primary' : 'text-[color:var(--color-ink-soft)]'}`}><NavIcon type={item.type}/><span className="truncate">{item.label}</span></Link>)}
+            <button type="button" onClick={signOut} className="flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-bold text-[color:var(--color-ink-soft)] hover:text-danger" aria-label={t('common.logout')}><NavIcon type="logout"/><span className="truncate">{t('common.logout')}</span></button>
         </nav>
     </>;
 

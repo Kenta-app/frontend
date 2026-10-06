@@ -19,6 +19,7 @@ import {
     getReaction,
     createClientEventId,
 } from '../../services/api';
+import { registerInteractionFinalizer } from '../../services/interactions';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../context/I18nContext';
 import { canTrackInteractions } from '../../lib/mappers/user';
@@ -167,6 +168,7 @@ export default function NewsDetailPage() {
         let activeStartedAt = document.visibilityState === 'visible' ? Date.now() : null;
         let activeTimeMs = 0;
         let lastSentSec = 0;
+        let finalized = false;
 
         const pauseTimer = () => {
             if (activeStartedAt == null) return;
@@ -203,14 +205,24 @@ export default function NewsDetailPage() {
             sendView();
         };
 
+        const finalizeView = () => {
+            if (finalized) return;
+            pauseTimer();
+            sendView();
+            finalized = true;
+            activeStartedAt = null;
+        };
+
+        const unregisterFinalizer = registerInteractionFinalizer(finalizeView);
+
         document.addEventListener('visibilitychange', onVisibilityChange);
         window.addEventListener('pagehide', onPageHide);
 
         return () => {
+            unregisterFinalizer();
             document.removeEventListener('visibilitychange', onVisibilityChange);
             window.removeEventListener('pagehide', onPageHide);
-            pauseTimer();
-            sendView();
+            finalizeView();
         };
     }, [news?.newsId, trackInteractions, getUserId]);
 
