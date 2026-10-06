@@ -11,7 +11,7 @@ const MAX_QUEUE_EVENT_AGE_MS = 47 * 60 * 60 * 1000;
 const MAX_FUTURE_SKEW_MS = 4 * 60 * 1000;
 let flushTimer = null;
 let lifecycleInitialized = false;
-let flushInProgress = false;
+let flushPromise = null;
 const interactionFinalizers = new Set();
 
 export function registerInteractionFinalizer(finalizer) {
@@ -180,7 +180,19 @@ export function enqueueInteraction(event, userId) {
 
 export async function flushInteractionQueue({ userId, keepalive = false } = {}) {
     const uid = userId ?? getAuthUserId();
-    if (!uid || flushInProgress) return;
+    if (!uid) return;
+
+    // A scheduled flush may already be sending the previous queue snapshot.
+    // Wait for it and then re-read storage so an explicit logout flush also
+    // delivers events appended while that request was in flight.
+    while (flushPromise) {
+        try {
+            await flushPromise;
+        } catch {
+            // The caller gets a fresh attempt below; a failed background
+            // request must not make logout skip the remaining queue.
+        }
+    }
 
     const storedQueue = readQueue(uid);
     if (!storedQueue.length) return;
@@ -189,9 +201,7 @@ export async function flushInteractionQueue({ userId, keepalive = false } = {}) 
     if (!prepared.queue.length) return;
     const queuedEvents = prepared.queue.slice(0, MAX_BATCH_SIZE);
     const events = prepared.payload.slice(0, MAX_BATCH_SIZE);
-    flushInProgress = true;
-
-    try {
+    const currentFlush = (async () => {
         const response = await fetch(`${BASE_URL}/interactions/batch`, {
             method: 'POST',
             headers: {
@@ -204,8 +214,13 @@ export async function flushInteractionQueue({ userId, keepalive = false } = {}) 
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         writeQueue(uid, readQueue(uid).slice(queuedEvents.length));
+    })();
+    flushPromise = currentFlush;
+
+    try {
+        await currentFlush;
     } finally {
-        flushInProgress = false;
+        if (flushPromise === currentFlush) flushPromise = null;
         if (readQueue(uid).length) scheduleFlush();
     }
 }
