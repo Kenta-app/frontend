@@ -12,6 +12,23 @@ const MAX_FUTURE_SKEW_MS = 4 * 60 * 1000;
 let flushTimer = null;
 let lifecycleInitialized = false;
 let flushInProgress = false;
+const interactionFinalizers = new Set();
+
+export function registerInteractionFinalizer(finalizer) {
+    if (typeof finalizer !== 'function') return () => {};
+    interactionFinalizers.add(finalizer);
+    return () => interactionFinalizers.delete(finalizer);
+}
+
+export function finalizeInteractionTracking() {
+    for (const finalizer of [...interactionFinalizers]) {
+        try {
+            finalizer();
+        } catch {
+            // Telemetry must never block logout or navigation.
+        }
+    }
+}
 
 export function createClientEventId(prefix = 'evt') {
     const random = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'

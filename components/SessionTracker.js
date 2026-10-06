@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { postSession } from '../services/api';
-import { createClientEventId, initializeInteractionQueue } from '../services/interactions';
+import {
+    createClientEventId,
+    initializeInteractionQueue,
+    registerInteractionFinalizer,
+} from '../services/interactions';
 import { canTrackInteractions } from '../lib/mappers/user';
 
 const FLUSH_INTERVAL_MS = 180_000;
@@ -70,10 +74,22 @@ export default function SessionTracker() {
             flushSession();
         };
 
+        const finalizeSession = () => {
+            pauseActiveTimer();
+            flushSession();
+            // Prevent the React cleanup that follows logout from enqueueing a
+            // newer snapshot after the authentication cookie was invalidated.
+            sessionStart.current = null;
+            activeStart.current = null;
+        };
+
+        const unregisterFinalizer = registerInteractionFinalizer(finalizeSession);
+
         document.addEventListener('visibilitychange', onVisibilityChange);
         window.addEventListener('pagehide', onPageHide);
 
         return () => {
+            unregisterFinalizer();
             pauseActiveTimer();
             flushSession();
             if (flushTimer.current) window.clearInterval(flushTimer.current);
