@@ -1,7 +1,7 @@
 // Peticiones de autenticación.
 import { request } from '../lib/apiClient';
 import { mapUser } from '../lib/mappers/user';
-import { flushInteractionQueue } from './interactions';
+import { finalizeInteractionTracking, flushInteractionQueue } from './interactions';
 
 export async function apiLogin({ email, password, remember = false }) {
     const data = await request('/auth/login', {
@@ -80,6 +80,10 @@ export async function apiGetCurrentUser() {
 }
 
 export async function apiLogout({ userId } = {}) {
+    // SessionTracker first enqueues its final snapshot while the current
+    // account is still authenticated. The following flush can then deliver it
+    // before the cookie is invalidated.
+    finalizeInteractionTracking();
     // Batch telemetry is intentionally delayed to reduce requests. Flush it
     // while the authentication cookie is still valid so a quick account
     // switch cannot strand the previous user's events in localStorage.
