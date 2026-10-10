@@ -94,3 +94,11 @@ export async function apiLogout({ userId } = {}) {
     }
     return request('/auth/logout', { method: 'POST', auth: true });
 }
+
+export async function apiConfirmDrawRead({ drawId }) {
+    return request('/draw/confirm-read', {
+        method: 'POST',
+        auth: true,
+        body: { drawId },
+    });
+}
