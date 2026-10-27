@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Select from '../ui/Select';
 import Button from '../ui/Button';
+import Toggle from '../ui/Toggle';
 import { useI18n } from '../../context/I18nContext';
 
 const TIME_OPTIONS = [
@@ -14,7 +15,7 @@ export default function NewsSearchBar({ value, onChange, onClear, hasActiveFilte
     const { t } = useI18n();
     const [filtersOpen, setFiltersOpen] = useState(false);
     const update = (key) => (e) => onChange({ ...value, [key]: e.target.value });
-    const secondaryFilterCount = Number(Boolean(value.sourceId)) + Number(value.timeRange !== 'all');
+    const secondaryFilterCount = Number(Boolean(value.sourceId)) + Number(value.timeRange !== 'all') + Number(Boolean(value.showHighRisk));
     const sourceOptions = useMemo(() => [
         { value: '', label: t('home.search.sourceAll') },
         ...sources.map((s) => ({ value: String(s.sourceId), label: s.name })),
@@ -41,9 +42,13 @@ export default function NewsSearchBar({ value, onChange, onClear, hasActiveFilte
                 </div>
             </div>
             {filtersOpen && (
-                <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[color:var(--color-border)] pt-4 sm:grid-cols-2 md:grid-cols-[1fr_1fr_auto] md:items-end">
+                <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[color:var(--color-border)] pt-4 sm:grid-cols-2 md:grid-cols-[1fr_1fr_auto_auto] md:items-end">
                     <Select label={t('home.search.source')} name="searchSource" value={value.sourceId} onChange={update('sourceId')} options={sourceOptions} />
                     <Select label={t('home.search.time')} name="searchTime" value={value.timeRange} onChange={update('timeRange')} options={timeOptions} />
+                    <div className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg)] px-3 py-2">
+                        <span className="max-w-[10rem] text-xs font-semibold text-[color:var(--color-ink-soft)]">{t('home.search.showHighRisk')}</span>
+                        <Toggle checked={Boolean(value.showHighRisk)} onChange={(checked) => onChange({ ...value, showHighRisk: checked })} ariaLabel={t('home.search.showHighRisk')} />
+                    </div>
                     {hasActiveFilters && <Button type="button" variant="ghost" size="md" onClick={onClear}>{t('home.search.clear')}</Button>}
                 </div>
             )}

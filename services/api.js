@@ -21,8 +21,8 @@ export async function getSources() {
 }
 
 // listado paginado + filtro client-side
-export async function getNews({ filter, page = 1, pageSize = 20, sourceId, title, timeRange, cursor } = {}) {
-    const result = await fetchNews({ page, pageSize, sourceId, title, timeRange, cursor });
+export async function getNews({ filter, page = 1, pageSize = 20, sourceId, title, timeRange, cursor, riskLevels } = {}) {
+    const result = await fetchNews({ page, pageSize, sourceId, title, timeRange, cursor, riskLevels });
     return {
         ...result,
         items: filterNewsItems(result.items, filter),

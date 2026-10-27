@@ -100,7 +100,7 @@
     "filters": {
       "all": "Todas",
       "fake": "Posible desinformación",
-      "unreliable": "Señales mixtas",
+      "unreliable": "Resultado no concluyente",
       "verified": "Bajo riesgo",
       "negative": "Tendencia negativa",
       "today": "Hoy"
@@ -132,6 +132,7 @@
       "timeToday": "Hoy",
       "timeWeek": "Última semana",
       "timeMonth": "Último mes",
+      "showHighRisk": "Mostrar también contenido de alto riesgo",
       "clear": "Limpiar búsqueda"
     }
   },
@@ -148,15 +149,45 @@
     "loginToSave": "Inicia sesión para guardar noticias",
     "viewOriginal": "Ver noticia original",
     "credibility": "SEÑALES DEL MODELO",
+    "contentAssessment": "EVALUACIÓN DEL CONTENIDO",
     "primarySource": "Fuente Primaria",
     "fakeScore": "Riesgo de desinformación",
+    "riskExplanation": "Estimación del modelo; no es un veredicto definitivo sobre la noticia.",
+    "notAssessed": "No publicado mientras se audita esta fuente",
+    "authorityScope": "Alcance institucional",
+    "officialSourceLabel": "Fuente oficial del Estado peruano",
+    "officialSourceDisclaimer": "Esta identificación acredita el origen institucional de la publicación. No implica que Kenta haya verificado como verdadera cada afirmación ni reemplaza el contraste con evidencia independiente.",
+    "officialSourceScope": "Publicaciones institucionales, normas y comunicaciones del Estado",
     "sentiment": "Relación con el titular",
     "highRisk": "Alto riesgo",
-    "relatedTopics": "FUENTES PARA INVESTIGAR",
+    "relatedTopics": "EVIDENCIA RELACIONADA",
     "regenerateSources": "Buscar fuentes",
     "sourcesLoading": "Buscando fuentes relacionadas...",
     "sourcesUnavailable": "No se pudieron cargar las fuentes relacionadas",
-    "noSources": "Aún no hay fuentes relacionadas guardadas",
+    "noSources": "Aún no hay evidencia externa guardada",
+    "distinctPublisherEvidenceCount": "Fuentes de medios distintos consideradas: {count}",
+    "primaryContextEvidenceCount": "Publicaciones originales mostradas como contexto: {count}. No cuentan como corroboración independiente.",
+    "evidenceStatus": {
+      "supported": "Respaldada por medios distintos",
+      "disputed": "Contradicha por medios distintos",
+      "mixed": "Evidencia mixta",
+      "insufficient_evidence": "Evidencia insuficiente"
+    },
+    "evidenceExplanation": {
+      "supported": "Al menos dos dominios de medios distintos respaldan explícitamente la misma afirmación. Esto aún no descarta que reproduzcan una fuente primaria común.",
+      "disputed": "Al menos dos dominios de medios distintos contradicen explícitamente la misma afirmación. Esto aún no descarta que reproduzcan una fuente primaria común.",
+      "mixed": "Existen medios distintos tanto a favor como en contra de la afirmación.",
+      "insufficient_evidence": "Las fuentes disponibles solo contextualizan el tema o no alcanzan el mínimo de dos dominios de medios distintos con la misma postura."
+    },
+    "evidenceStance": {
+      "supports": "Respalda",
+      "refutes": "Contradice",
+      "discusses": "Contextualiza",
+      "unrelated": "No relacionada"
+    },
+    "evidenceSourceRole": {
+      "primaryContext": "Fuente primaria (no independiente)"
+    },
     "notFound": "Noticia no encontrada",
     "loadError": "No se pudo cargar la noticia. Inténtalo nuevamente.",
     "loginRequired": "Inicia sesión para reaccionar a esta noticia",
@@ -167,7 +198,15 @@
     "showPostText": "Mostrar texto de la publicación",
     "socialPostText": "Texto de la publicación",
     "contextSummary": "Resumen del contexto",
-    "detectedLinks": "Enlaces detectados"
+    "detectedLinks": "Enlaces detectados",
+    "socialContextTitle": "CONTEXTO CONSIDERADO DE X",
+    "socialContextHint": "Kenta incorporó estas publicaciones referenciadas para no evaluar la frase aislada.",
+    "viewContextPost": "Ver publicación de contexto",
+    "socialReference": {
+      "quoted": "Publicación citada",
+      "replied_to": "Publicación a la que responde",
+      "retweeted": "Publicación republicada"
+    }
   },
   "profile": {
     "information": "Información",
@@ -237,8 +276,10 @@
   },
   "badges": {
     "possibleFake": "Posible desinformación",
-    "unreliable": "Señales mixtas",
+    "unreliable": "Resultado no concluyente",
     "trusted": "Bajo indicio de desinformación",
+    "notAssessed": "Análisis no publicado",
+    "officialSource": "Fuente oficial",
     "agree": "Coincide con el titular",
     "disagree": "Contradice el titular",
     "discuss": "Comenta el tema",
@@ -335,8 +376,10 @@
       "reactionsHint": "Valoraciones positivas / negativas del análisis completo de Kenta",
       "favorites": "Guardados actuales",
       "participants": "Actividad por participante",
-      "participantsHint": "Identificadores seudonimizados; no se muestran correos.",
+      "participantsHint": "Datos de registro y actividad de los usuarios participantes.",
       "participant": "Participante",
+      "username": "Nombre de usuario",
+      "email": "Correo electrónico",
       "lastActive": "Última actividad",
       "topNews": "Noticias con mayor interacción",
       "news": "Noticia",

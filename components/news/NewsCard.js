@@ -1,12 +1,11 @@
 import Link from 'next/link';
 import clsx from 'clsx';
 import Badge from '../ui/Badge';
-import { confidenceTone } from '../ui/ConfidenceBar';
 import { useI18n } from '../../context/I18nContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatRelativeTime } from '../../lib/time';
 import { trackNewsDetailClick } from '../../lib/trackNewsDetailClick';
-import { getCredibilityBadge, getNewsDisplayTitle, getSentimentBadge } from '../../lib/mappers/news';
+import { getCredibilityBadge, getNewsDisplayTitle, getRiskTone, getSentimentBadge } from '../../lib/mappers/news';
 import NewsImage from './NewsImage';
 
 export default function NewsCard({ news, variant = 'list', featured = false }) {
@@ -19,7 +18,13 @@ export default function NewsCard({ news, variant = 'list', featured = false }) {
     const hidePostText = news.isSocialPost && news.contentWarning === 'strong_language';
     const grid = variant === 'grid';
     const hasImage = Boolean(news.imageUrl);
-    const borderColor = { success: 'border-l-success border-t-success', warning: 'border-l-warning border-t-warning', danger: 'border-l-danger border-t-danger' }[confidenceTone(news.confidence)];
+    const borderColor = {
+        success: 'border-l-success border-t-success',
+        warning: 'border-l-warning border-t-warning',
+        danger: 'border-l-danger border-t-danger',
+        primary: 'border-l-primary border-t-primary',
+        muted: 'border-l-[color:var(--color-border)] border-t-[color:var(--color-border)]',
+    }[getRiskTone(news)];
 
     return <Link href={{ pathname: '/news', query: { id: news.id } }} className={clsx('block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2', featured && 'md:col-span-2')} onClick={() => trackNewsDetailClick(news.newsId, user)}>
         <article className={clsx('k-card group h-full overflow-hidden transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_16px_36px_rgba(24,24,47,.10)]', hasImage && (featured ? 'grid md:grid-cols-[1.08fr_.92fr]' : grid ? 'flex flex-col border-t-4' : 'grid border-l-4 sm:grid-cols-[13rem_1fr]'), !hasImage && 'border-l-4', borderColor)}>
@@ -31,6 +36,7 @@ export default function NewsCard({ news, variant = 'list', featured = false }) {
             <div className={clsx('flex min-w-0 flex-col', featured ? 'justify-center p-6 md:p-8' : grid ? 'p-3 sm:p-5' : 'p-5')}>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                     {news.isSocialPost && <Badge tone="primary">{t('detail.socialPost')}</Badge>}
+                    {news.sourceAuthority && <Badge tone="primary">{t('badges.officialSource')}</Badge>}
                     {hidePostText && <Badge tone="warning">{t('detail.strongLanguage')}</Badge>}
                     <Badge tone={cred.tone} dot>{cred.label}</Badge>
                     {sent && <Badge tone={sent.tone}>{sent.label}</Badge>}

@@ -26,6 +26,8 @@ import { canTrackInteractions } from '../../lib/mappers/user';
 import { formatRelativeTime } from '../../lib/time';
 import {
     getCredibilityBadge,
+    getEvidenceAssessmentBadge,
+    getEvidenceSourceBadge,
     getNewsDisplayTitle,
     getSentimentBadge,
     getSentimentLabel,
@@ -314,6 +316,7 @@ export default function NewsDetailPage() {
     // badges de confiabilidad y sentimiento (sin porcentajes)
     const credBadge = getCredibilityBadge(news, t);
     const sentBadge = getSentimentBadge(news, t);
+    const evidenceBadge = getEvidenceAssessmentBadge(news.evidenceAssessment, t);
     const displayTitle = getNewsDisplayTitle(news, t);
     const hidePostText = news.isSocialPost && news.contentWarning === 'strong_language' && !showSensitivePost;
 
@@ -336,6 +339,7 @@ export default function NewsDetailPage() {
                     <p className="mb-4 text-xs font-bold uppercase tracking-[.14em] text-primary">{t('detail.analysisLabel')}</p>
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                         {news.isSocialPost && <Badge tone="primary">{t('detail.socialPost')}</Badge>}
+                        {news.sourceAuthority && <Badge tone="primary">{t('badges.officialSource')}</Badge>}
                         {news.isSocialPost && news.contentWarning === 'strong_language' && <Badge tone="warning">{t('detail.strongLanguage')}</Badge>}
                         <Badge tone={credBadge.tone} dot>{credBadge.label}</Badge>
                         {sentBadge && <Badge tone={sentBadge.tone}>{sentBadge.label}</Badge>}
@@ -372,6 +376,23 @@ export default function NewsDetailPage() {
                                     </ul>
                                 </div>
                             )}
+                        </section>
+                    )}
+                    {news.isSocialPost && news.socialContext?.references?.some((reference) => reference.status === 'available') && (
+                        <section className="k-card p-5 md:p-6">
+                            <h2 className="k-label mb-2">{t('detail.socialContextTitle')}</h2>
+                            <p className="mb-4 text-sm text-[color:var(--color-ink-mute)]">{t('detail.socialContextHint')}</p>
+                            <ul className="flex flex-col gap-3">
+                                {news.socialContext.references.filter((reference) => reference.status === 'available').map((reference) => (
+                                    <li key={`${reference.type}-${reference.id}`} className="rounded-xl bg-[color:var(--color-surface-soft)] p-4">
+                                        <p className="mb-1 text-xs font-bold text-primary">
+                                            {t(`detail.socialReference.${reference.type}`)}{reference.account ? ` · @${reference.account}` : ''}
+                                        </p>
+                                        <p className="text-sm leading-relaxed text-[color:var(--color-ink-soft)]">{reference.text}</p>
+                                        {reference.url && <a href={reference.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-bold text-primary hover:underline">{t('detail.viewContextPost')}</a>}
+                                    </li>
+                                ))}
+                            </ul>
                         </section>
                     )}
                     {news.summary && !hidePostText && (
@@ -465,15 +486,16 @@ export default function NewsDetailPage() {
                 <aside className="flex flex-col gap-4">
                     {/* panel de credibilidad de la fuente */}
                     <section className="k-card p-5">
-                        <h3 className="k-label mb-3">{t('detail.credibility')}</h3>
+                        <h3 className="k-label mb-3">{t('detail.contentAssessment')}</h3>
                         <dl className="flex flex-col gap-3 text-sm">
                             <div>
                                 <dt className="text-[color:var(--color-ink-mute)] text-xs">
                                     {t('detail.fakeScore')}
                                 </dt>
                                 <dd className="font-semibold">
-                                    {news.fakeScorePercent ?? Math.round((news.fakeScore ?? 0) * 100)}%
+                                    {news.fakeScorePercent == null ? t('detail.notAssessed') : `${news.fakeScorePercent}%`}
                                 </dd>
+                                {news.fakeScorePercent != null && <p className="mt-1 text-xs leading-relaxed text-[color:var(--color-ink-mute)]">{t('detail.riskExplanation')}</p>}
                             </div>
                             {news.sentimentLabel && <div>
                                 <dt className="text-[color:var(--color-ink-mute)] text-xs">
@@ -492,24 +514,43 @@ export default function NewsDetailPage() {
                         </dl>
                     </section>
 
+                    {news.sourceAuthority && <section className="k-card border-primary/25 p-5">
+                        <div className="mb-2 flex items-center gap-2">
+                            <Badge tone="primary">{t('badges.officialSource')}</Badge>
+                            <h3 className="text-sm font-extrabold">{t('detail.officialSourceLabel')}</h3>
+                        </div>
+                        <p className="text-sm leading-relaxed text-[color:var(--color-ink-soft)]">{t('detail.officialSourceDisclaimer')}</p>
+                        <p className="mt-2 text-xs text-[color:var(--color-ink-mute)]">{t('detail.authorityScope')}: {t('detail.officialSourceScope')}</p>
+                    </section>}
+
                     {/* fuentes relacionadas generadas con Gemini y guardadas en backend */}
                     <section className="k-card p-5">
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="k-label">{t('detail.relatedTopics')}</h3>
                         </div>
+                        {news.evidenceAssessment && <div className="mb-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-soft)] p-3">
+                            <Badge tone={evidenceBadge.tone}>{evidenceBadge.label}</Badge>
+                            <p className="mt-2 text-xs leading-relaxed text-[color:var(--color-ink-soft)]">{t(`detail.evidenceExplanation.${evidenceBadge.status}`)}</p>
+                            <p className="mt-2 text-[11px] text-[color:var(--color-ink-mute)]">
+                                {t('detail.distinctPublisherEvidenceCount', { count: news.evidenceAssessment.distinctPublisherSources || 0 })}
+                            </p>
+                            {(news.evidenceAssessment.primaryContextSources || 0) > 0 && <p className="mt-1 text-[11px] text-[color:var(--color-ink-mute)]">
+                                {t('detail.primaryContextEvidenceCount', { count: news.evidenceAssessment.primaryContextSources })}
+                            </p>}
+                        </div>}
                         {sources.length === 0 ? (
                             <p className="text-sm text-[color:var(--color-ink-mute)]">
                                 {t('detail.noSources')}
                             </p>
                         ) : (
                             <ul className="flex flex-col gap-3">
-                                {sources.map((s, i) => (
-                                    <li key={s.url || i}>
-                                        {s.source && (
-                                            <p className="mb-1 text-[11px] font-bold uppercase tracking-[.12em] text-[color:var(--color-ink-mute)]">
-                                                {s.source}
-                                            </p>
-                                        )}
+                                {sources.map((s, i) => {
+                                    const sourceEvidenceBadge = getEvidenceSourceBadge(s, t);
+                                    return <li key={s.url || i}>
+                                        <div className="mb-1 flex flex-wrap items-center gap-2">
+                                            {s.source && <p className="text-[11px] font-bold uppercase tracking-[.12em] text-[color:var(--color-ink-mute)]">{s.source}</p>}
+                                            <Badge tone={sourceEvidenceBadge.tone}>{sourceEvidenceBadge.label}</Badge>
+                                        </div>
                                         <a
                                             href={s.url}
                                             target="_blank"
@@ -533,8 +574,8 @@ export default function NewsDetailPage() {
                                                 {s.excerpt}
                                             </p>
                                         )}
-                                    </li>
-                                ))}
+                                    </li>;
+                                })}
                             </ul>
                         )}
                     </section>

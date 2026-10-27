@@ -2,12 +2,14 @@
 import { request } from '../lib/apiClient';
 import { mapNewsItem } from '../lib/mappers/news';
 
-export async function fetchNews({ page = 1, pageSize = 20, sourceId, title, timeRange, cursor } = {}) {
+export async function fetchNews({ page = 1, pageSize = 20, sourceId, title, timeRange, cursor, riskLevels } = {}) {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (sourceId != null) params.set('sourceId', String(sourceId));
     if (title) params.set('title', title);
     if (timeRange && timeRange !== 'all') params.set('timeRange', timeRange);
     if (cursor) params.set('cursor', cursor);
+    if (Array.isArray(riskLevels) && riskLevels.length) params.set('riskLevels', riskLevels.join(','));
+    else if (typeof riskLevels === 'string' && riskLevels) params.set('riskLevels', riskLevels);
     const data = await request(`/news?${params}`);
     return {
         items: (data.items || []).map(mapNewsItem),

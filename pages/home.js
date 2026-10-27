@@ -9,7 +9,7 @@ import { getNews, getSources } from '../services/api';
 import { useI18n } from '../context/I18nContext';
 
 const PAGE_SIZE = 20;
-const EMPTY_SEARCH = { title: '', sourceId: '', timeRange: 'all' };
+const EMPTY_SEARCH = { title: '', sourceId: '', timeRange: 'all', showHighRisk: false };
 
 export default function HomePage() {
     const { t } = useI18n();
@@ -27,7 +27,7 @@ export default function HomePage() {
     const requestVersion = useRef(0);
     const moreInFlight = useRef(false);
 
-    const hasActiveFilters = Boolean(search.title.trim() || search.sourceId || search.timeRange !== 'all');
+    const hasActiveFilters = Boolean(search.title.trim() || search.sourceId || search.timeRange !== 'all' || search.showHighRisk);
 
     useEffect(() => {
         getSources().then(setSources).catch(() => setSources([]));
@@ -42,7 +42,10 @@ export default function HomePage() {
         title: debouncedTitle,
         sourceId: search.sourceId ? Number(search.sourceId) : undefined,
         timeRange: search.timeRange,
-    }), [debouncedTitle, search.sourceId, search.timeRange]);
+        riskLevels: search.showHighRisk
+            ? ['likely_real', 'indeterminate', 'likely_fake', 'not_assessed']
+            : ['likely_real', 'indeterminate', 'not_assessed'],
+    }), [debouncedTitle, search.sourceId, search.timeRange, search.showHighRisk]);
 
     useEffect(() => {
         let active = true;

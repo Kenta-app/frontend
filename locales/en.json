@@ -100,7 +100,7 @@
     "filters": {
       "all": "All",
       "fake": "Possible misinformation",
-      "unreliable": "Mixed signals",
+      "unreliable": "Inconclusive result",
       "verified": "Lower risk",
       "negative": "Negative trend",
       "today": "Today"
@@ -132,6 +132,7 @@
       "timeToday": "Today",
       "timeWeek": "Past week",
       "timeMonth": "Past month",
+      "showHighRisk": "Also show high-risk content",
       "clear": "Clear search"
     }
   },
@@ -148,15 +149,45 @@
     "loginToSave": "Sign in to save articles",
     "viewOriginal": "View original source",
     "credibility": "MODEL SIGNALS",
+    "contentAssessment": "CONTENT ASSESSMENT",
     "primarySource": "Primary Source",
     "fakeScore": "Misinformation risk",
+    "riskExplanation": "A model estimate, not a definitive verdict about the article.",
+    "notAssessed": "Not published while this source is audited",
+    "authorityScope": "Institutional scope",
+    "officialSourceLabel": "Official source of the Peruvian State",
+    "officialSourceDisclaimer": "This label confirms the institutional origin of the publication. It does not mean that Kenta has verified every claim as true, nor does it replace independent evidence.",
+    "officialSourceScope": "Institutional publications, regulations, and State communications",
     "sentiment": "Relation to headline",
     "highRisk": "High risk",
-    "relatedTopics": "SOURCES TO EXPLORE",
+    "relatedTopics": "RELATED EVIDENCE",
     "regenerateSources": "Find sources",
     "sourcesLoading": "Searching related sources...",
     "sourcesUnavailable": "Related sources unavailable",
-    "noSources": "No related sources saved yet",
+    "noSources": "No external evidence saved yet",
+    "distinctPublisherEvidenceCount": "Distinct publisher sources considered: {count}",
+    "primaryContextEvidenceCount": "Original publications shown as context: {count}. They do not count as independent corroboration.",
+    "evidenceStatus": {
+      "supported": "Supported by distinct publishers",
+      "disputed": "Disputed by distinct publishers",
+      "mixed": "Mixed evidence",
+      "insufficient_evidence": "Insufficient evidence"
+    },
+    "evidenceExplanation": {
+      "supported": "At least two distinct publisher domains explicitly support the same claim. This does not yet rule out reuse of a shared primary source.",
+      "disputed": "At least two distinct publisher domains explicitly contradict the same claim. This does not yet rule out reuse of a shared primary source.",
+      "mixed": "Distinct publishers both support and contradict the claim.",
+      "insufficient_evidence": "Available sources only provide context or do not meet the minimum of two distinct publisher domains with the same stance."
+    },
+    "evidenceStance": {
+      "supports": "Supports",
+      "refutes": "Contradicts",
+      "discusses": "Provides context",
+      "unrelated": "Unrelated"
+    },
+    "evidenceSourceRole": {
+      "primaryContext": "Primary source (not independent)"
+    },
     "notFound": "News not found",
     "loadError": "We couldn't load the news item. Please try again.",
     "loginRequired": "Sign in to react to this news",
@@ -167,7 +198,15 @@
     "showPostText": "Show post text",
     "socialPostText": "Post text",
     "contextSummary": "Context summary",
-    "detectedLinks": "Detected links"
+    "detectedLinks": "Detected links",
+    "socialContextTitle": "X CONTEXT CONSIDERED",
+    "socialContextHint": "Kenta included these referenced posts to avoid assessing the phrase in isolation.",
+    "viewContextPost": "View context post",
+    "socialReference": {
+      "quoted": "Quoted post",
+      "replied_to": "Post being replied to",
+      "retweeted": "Reposted publication"
+    }
   },
   "profile": {
     "information": "Information",
@@ -237,8 +276,10 @@
   },
   "badges": {
     "possibleFake": "Possible misinformation",
-    "unreliable": "Mixed signals",
+    "unreliable": "Inconclusive result",
     "trusted": "Low misinformation signal",
+    "notAssessed": "Assessment not published",
+    "officialSource": "Official source",
     "agree": "Matches the headline",
     "disagree": "Contradicts the headline",
     "discuss": "Discusses the topic",
@@ -335,8 +376,10 @@
       "reactionsHint": "Positive / negative ratings of Kenta's complete analysis",
       "favorites": "Current saves",
       "participants": "Activity by participant",
-      "participantsHint": "Pseudonymized identifiers; email addresses are not shown.",
+      "participantsHint": "Registration details and activity for participating users.",
       "participant": "Participant",
+      "username": "Username",
+      "email": "Email address",
       "lastActive": "Last active",
       "topNews": "Most engaged news",
       "news": "News",
