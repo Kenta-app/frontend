@@ -53,6 +53,20 @@ export async function apiResendVerification({ email }) {
     });
 }
 
+export async function apiForgotPassword({ email }) {
+    return request('/auth/forgot-password', {
+        method: 'POST',
+        body: { email },
+    });
+}
+
+export async function apiResetPassword({ token, newPassword }) {
+    return request('/auth/reset-password', {
+        method: 'POST',
+        body: { token, newPassword },
+    });
+}
+
 export async function apiUpdateProfile({ username, birthDate, gender }) {
     const data = await request('/auth/profile', {
         method: 'PATCH',

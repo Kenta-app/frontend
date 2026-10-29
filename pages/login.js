@@ -78,6 +78,9 @@ export default function LoginPage() {
                                 />
                                 <span>{t('auth.login.remember')}</span>
                             </label>
+                            <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
+                                {t('auth.login.forgot')}
+                            </Link>
                         </div>
                         {error && <p className="text-danger text-sm">{error}</p>}
                         <Button type="submit" size="lg" disabled={loading} className="mt-2">

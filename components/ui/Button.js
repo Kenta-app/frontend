@@ -2,18 +2,18 @@ import clsx from 'clsx';
 
 const VARIANTS = {
     primary:
-        'border border-primary bg-gradient-to-b from-primary to-primary-600 text-white shadow-[0_7px_18px_rgba(107,91,219,.22)] hover:-translate-y-0.5 hover:from-primary-600 hover:to-primary-700 hover:shadow-[0_10px_25px_rgba(107,91,219,.30)] active:translate-y-0',
+        'border border-primary bg-gradient-to-b from-primary to-primary-600 text-white shadow-[0_7px_18px_rgba(107,91,219,.22)] hover:-translate-y-0.5 hover:from-primary-600 hover:to-primary-700 hover:shadow-[0_10px_25px_rgba(107,91,219,.30)] active:translate-y-0 dark:border-primary-700 dark:from-primary-700 dark:to-primary-800 dark:shadow-[0_5px_14px_rgba(27,27,58,.30)] dark:hover:from-primary-600 dark:hover:to-primary-700 dark:hover:shadow-[0_7px_18px_rgba(27,27,58,.38)]',
     secondary:
         'border border-primary/20 bg-primary-50 text-primary-700 shadow-sm hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary-100 dark:bg-primary-700/20 dark:text-primary-200 dark:border-primary-700',
     ghost:
         'border border-transparent bg-transparent text-[color:var(--color-ink-soft)] hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-primary-700/20 dark:hover:text-primary-200',
     outline:
         'border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-ink)] shadow-[0_1px_2px_rgba(24,24,47,.04)] hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary-50 hover:text-primary-700 hover:shadow-[0_6px_16px_rgba(24,24,47,.08)] dark:hover:bg-primary-700/20 dark:hover:text-primary-200',
-    danger: 'border border-red-500 bg-gradient-to-b from-red-500 to-red-600 text-white shadow-[0_7px_18px_rgba(239,68,68,.20)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(239,68,68,.28)]',
+    danger: 'border border-red-500 bg-gradient-to-b from-red-500 to-red-600 text-white shadow-[0_7px_18px_rgba(239,68,68,.20)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(239,68,68,.28)] dark:border-red-700 dark:from-red-700 dark:to-red-800 dark:shadow-[0_5px_14px_rgba(0,0,0,.24)]',
     dangerOutline:
         'border border-red-200 bg-red-50 text-red-700 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300',
     success:
-        'border border-emerald-500 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-[0_7px_18px_rgba(16,185,129,.20)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(16,185,129,.28)]',
+        'border border-emerald-500 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-[0_7px_18px_rgba(16,185,129,.20)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(16,185,129,.28)] dark:border-emerald-700 dark:from-emerald-700 dark:to-emerald-800 dark:shadow-[0_5px_14px_rgba(0,0,0,.24)]',
     reactionPositive:
         'border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-ink-soft)] hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:border-emerald-800 dark:hover:bg-emerald-950/30 dark:hover:text-emerald-300',
     reactionPositiveSelected:

@@ -319,6 +319,12 @@ export default function NewsDetailPage() {
     const evidenceBadge = getEvidenceAssessmentBadge(news.evidenceAssessment, t);
     const displayTitle = getNewsDisplayTitle(news, t);
     const hidePostText = news.isSocialPost && news.contentWarning === 'strong_language' && !showSensitivePost;
+    const lowRiskThresholdPercent = Number.isFinite(Number(news.riskThresholds?.low))
+        ? Math.round(Number(news.riskThresholds.low) * 100)
+        : null;
+    const highRiskThresholdPercent = Number.isFinite(Number(news.riskThresholds?.high))
+        ? Math.round(Number(news.riskThresholds.high) * 100)
+        : null;
 
     return (
         <Layout showBack>
@@ -496,6 +502,18 @@ export default function NewsDetailPage() {
                                     {news.fakeScorePercent == null ? t('detail.notAssessed') : `${news.fakeScorePercent}%`}
                                 </dd>
                                 {news.fakeScorePercent != null && <p className="mt-1 text-xs leading-relaxed text-[color:var(--color-ink-mute)]">{t('detail.riskExplanation')}</p>}
+                                {news.fakeScorePercent != null && <details className="mt-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface-soft)] p-3">
+                                    <summary className="cursor-pointer text-xs font-bold text-primary">{t('detail.riskMethodTitle')}</summary>
+                                    <div className="mt-2 space-y-2 text-xs leading-relaxed text-[color:var(--color-ink-soft)]">
+                                        <p>{t('detail.riskMethodExplanation')}</p>
+                                        {lowRiskThresholdPercent != null && highRiskThresholdPercent != null && <ul className="list-disc space-y-1 pl-4">
+                                            <li>{t('detail.riskThresholdLow', { low: lowRiskThresholdPercent })}</li>
+                                            <li>{t('detail.riskThresholdIndeterminate', { low: lowRiskThresholdPercent, high: highRiskThresholdPercent })}</li>
+                                            <li>{t('detail.riskThresholdHigh', { high: highRiskThresholdPercent })}</li>
+                                        </ul>}
+                                        <p>{t('detail.riskMethodLimitation')}</p>
+                                    </div>
+                                </details>}
                             </div>
                             {news.sentimentLabel && <div>
                                 <dt className="text-[color:var(--color-ink-mute)] text-xs">

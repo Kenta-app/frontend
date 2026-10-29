@@ -70,7 +70,7 @@ export default function LandingPage() {
                             </div>
                             <div className="space-y-4">
                                 <div className="h-3 w-4/5 rounded bg-[color:var(--color-surface-soft)]" /><div className="h-3 w-full rounded bg-[color:var(--color-surface-soft)]" /><div className="h-3 w-2/3 rounded bg-[color:var(--color-surface-soft)]" />
-                                <div className="grid grid-cols-2 gap-3 pt-3"><div className="rounded-xl bg-primary-50 dark:bg-primary-700/20 p-4"><p className="text-xs text-[color:var(--color-ink-mute)]">Credibilidad</p><p className="text-2xl font-black text-primary mt-1">92%</p></div><div className="rounded-xl bg-[color:var(--color-surface-soft)] p-4"><p className="text-xs text-[color:var(--color-ink-mute)]">Sentimiento</p><p className="text-lg font-black mt-2">Neutral</p></div></div>
+                                <div className="grid grid-cols-2 gap-3 pt-3"><div className="rounded-xl bg-primary-50 dark:bg-primary-700/20 p-4"><p className="text-xs text-[color:var(--color-ink-mute)]">Riesgo estimado</p><p className="text-2xl font-black text-primary mt-1">8%</p></div><div className="rounded-xl bg-[color:var(--color-surface-soft)] p-4"><p className="text-xs text-[color:var(--color-ink-mute)]">Relación con el titular</p><p className="text-lg font-black mt-2">Contextualiza</p></div></div>
                                 <p className="rounded-xl border border-[color:var(--color-border)] p-4 text-sm leading-relaxed text-[color:var(--color-ink-soft)]">Contexto, señales de confiabilidad y fuentes en una sola vista para decidir con más criterio.</p>
                             </div>
                         </div>
