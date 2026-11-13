@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -16,6 +16,12 @@ export default function LoginPage() {
     const [form, setForm] = useState({ email: '', password: '', remember: false });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const emailChanged = router.query.emailChanged === '1';
+
+    useEffect(() => {
+        if (!router.isReady || typeof router.query.email !== 'string') return;
+        setForm((value) => ({ ...value, email: router.query.email }));
+    }, [router.isReady, router.query.email]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -48,6 +54,11 @@ export default function LoginPage() {
                     <p className="text-center text-[color:var(--color-ink-soft)] mb-6">
                         {t('auth.login.subtitle')}
                     </p>
+                    {emailChanged && (
+                        <p role="status" className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">
+                            {t('auth.login.emailChanged')}
+                        </p>
+                    )}
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                         <Input
                             label={t('auth.login.email')}

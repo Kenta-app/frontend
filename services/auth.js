@@ -67,7 +67,7 @@ export async function apiResetPassword({ token, newPassword }) {
     });
 }
 
-export async function apiUpdateProfile({ username, email, birthDate, gender }) {
+export async function apiUpdateProfile({ username, email, birthDate, gender, currentPassword }) {
     const data = await request('/auth/profile', {
         method: 'PATCH',
         auth: true,
@@ -76,9 +76,29 @@ export async function apiUpdateProfile({ username, email, birthDate, gender }) {
             email,
             birthDate: birthDate || null,
             gender: gender || null,
+            currentPassword: currentPassword || null,
         },
     });
-    return mapUser(data);
+    return {
+        user: mapUser(data),
+        emailChangeRequired: Boolean(data.emailChangeRequired),
+        pendingEmail: data.pendingEmail || null,
+    };
+}
+
+export async function apiVerifyEmailChange({ code }) {
+    return request('/auth/email-change/verify', {
+        method: 'POST',
+        auth: true,
+        body: { code },
+    });
+}
+
+export async function apiCancelEmailChange() {
+    return request('/auth/email-change', {
+        method: 'DELETE',
+        auth: true,
+    });
 }
 
 export async function apiDeleteAccount({ currentPassword, userId }) {

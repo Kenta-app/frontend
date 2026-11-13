@@ -55,6 +55,7 @@
       "submit": "Iniciar Sesión",
       "registerHere": "¿No tienes cuenta? Regístrate aquí",
       "emailPlaceholder": "tu@email.com"
+      ,"emailChanged": "Tu nuevo correo fue confirmado. Todas las sesiones anteriores se cerraron; inicia sesión con el correo nuevo."
     },
     "register": {
       "birthDate": "Fecha de nacimiento",
@@ -270,6 +271,15 @@
     "lastName": "Apellido",
     "email": "Correo electrónico",
     "emailHint": "Este es el correo que usas para iniciar sesión",
+    "currentPasswordForEmail": "Contraseña actual",
+    "currentPasswordForEmailHint": "Necesaria para solicitar el cambio de correo",
+    "emailChangePending": "Cambio de correo pendiente",
+    "emailChangeSentTo": "Enviamos un código de seis dígitos a",
+    "emailChangeCode": "Código de confirmación",
+    "verifyNewEmail": "Confirmar correo nuevo",
+    "cancelEmailChange": "Cancelar cambio",
+    "emailChangeVerifyError": "No pudimos confirmar el correo nuevo.",
+    "emailChangeCancelError": "No pudimos cancelar el cambio de correo.",
     "saveError": "No pudimos guardar los cambios. Inténtalo nuevamente.",
     "username": "Nombre de usuario",
     "usernameHint": "Solo letras, números y guiones. Entre 3 y 20 caracteres",

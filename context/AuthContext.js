@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { apiDeleteAccount, apiGetCurrentUser, apiLogin, apiLogout, apiRegister, apiUpdateProfile, apiVerifyEmail } from '../services/api';
+import { apiCancelEmailChange, apiDeleteAccount, apiGetCurrentUser, apiLogin, apiLogout, apiRegister, apiUpdateProfile, apiVerifyEmail, apiVerifyEmailChange } from '../services/api';
 import { setAuthUserId } from '../lib/apiClient';
 import { isAdminRole, isModeratorRole } from '../lib/mappers/user';
 
@@ -13,6 +13,8 @@ const AuthContext = createContext({
     verifyEmail: async () => {},
     logout: () => {},
     updateProfile: async () => {},
+    verifyEmailChange: async () => {},
+    cancelEmailChange: async () => {},
     deleteAccount: async () => {},
     isModerator: false,
     isAdmin: false,
@@ -67,10 +69,21 @@ export function AuthProvider({ children }) {
     }, [persist, user]);
 
     const updateProfile = useCallback(async (data) => {
-        const updatedUser = await apiUpdateProfile(data);
-        persist(updatedUser);
-        return updatedUser;
+        const result = await apiUpdateProfile(data);
+        persist(result.user);
+        return result;
     }, [persist]);
+
+    const verifyEmailChange = useCallback(async ({ code }) => {
+        const result = await apiVerifyEmailChange({ code });
+        persist(null);
+        return result;
+    }, [persist]);
+
+    const cancelEmailChange = useCallback(async () => {
+        await apiCancelEmailChange();
+        persist(user ? { ...user, pendingEmail: null } : null);
+    }, [persist, user]);
 
     const deleteAccount = useCallback(async ({ currentPassword }) => {
         const userId = user?.userId ?? user?.id ?? null;
@@ -91,12 +104,14 @@ export function AuthProvider({ children }) {
             verifyEmail,
             logout,
             updateProfile,
+            verifyEmailChange,
+            cancelEmailChange,
             deleteAccount,
             isModerator,
             isAdmin,
             getUserId,
         }),
-        [user, loading, login, register, verifyEmail, logout, updateProfile, deleteAccount, isModerator, isAdmin, getUserId]
+        [user, loading, login, register, verifyEmail, logout, updateProfile, verifyEmailChange, cancelEmailChange, deleteAccount, isModerator, isAdmin, getUserId]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

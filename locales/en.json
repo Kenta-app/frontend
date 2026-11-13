@@ -55,6 +55,7 @@
       "submit": "Sign In",
       "registerHere": "Don't have an account? Sign up here",
       "emailPlaceholder": "you@email.com"
+      ,"emailChanged": "Your new email was verified. All previous sessions were closed; sign in with the new email."
     },
     "register": {
       "birthDate": "Birth date",
@@ -270,6 +271,15 @@
     "lastName": "Last name",
     "email": "Email address",
     "emailHint": "This is the email you use to sign in",
+    "currentPasswordForEmail": "Current password",
+    "currentPasswordForEmailHint": "Required to request an email change",
+    "emailChangePending": "Email change pending",
+    "emailChangeSentTo": "We sent a six-digit code to",
+    "emailChangeCode": "Verification code",
+    "verifyNewEmail": "Verify new email",
+    "cancelEmailChange": "Cancel change",
+    "emailChangeVerifyError": "We could not verify the new email.",
+    "emailChangeCancelError": "We could not cancel the email change.",
     "saveError": "We could not save your changes. Please try again.",
     "username": "Username",
     "usernameHint": "Only letters, numbers and dashes. Between 3 and 20 characters",

@@ -12,11 +12,14 @@ import { isValidUsername } from '../../lib/accountValidation';
 
 export default function EditProfilePage() {
     const router = useRouter();
-    const { user, updateProfile, loading: authLoading } = useAuth();
+    const { user, updateProfile, verifyEmailChange, cancelEmailChange, loading: authLoading } = useAuth();
     const { t } = useI18n();
     const [form, setForm] = useState(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [verificationCode, setVerificationCode] = useState('');
+    const [pendingEmail, setPendingEmail] = useState(null);
 
     useEffect(() => {
         if (!authLoading && !user) router.replace('/login');
@@ -30,6 +33,7 @@ export default function EditProfilePage() {
                 birthDate: user.birthDate || '',
                 gender: user.gender || '',
             });
+            setPendingEmail(user.pendingEmail || null);
         }
     }, [user, form]);
 
@@ -44,10 +48,43 @@ export default function EditProfilePage() {
         setSaving(true);
         setError(null);
         try {
-            await updateProfile(form);
+            const result = await updateProfile({ ...form, currentPassword });
+            if (result.emailChangeRequired) {
+                setPendingEmail(result.pendingEmail);
+                setCurrentPassword('');
+                setForm((value) => ({ ...value, email: result.user.email }));
+                return;
+            }
             router.push('/profile');
         } catch (err) {
             setError(err?.message || t('editProfile.saveError'));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleVerifyEmailChange = async () => {
+        setSaving(true);
+        setError(null);
+        try {
+            const result = await verifyEmailChange({ code: verificationCode });
+            await router.replace(`/login?emailChanged=1&email=${encodeURIComponent(result.email)}`);
+        } catch (err) {
+            setError(err?.message || t('editProfile.emailChangeVerifyError'));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleCancelEmailChange = async () => {
+        setSaving(true);
+        setError(null);
+        try {
+            await cancelEmailChange();
+            setPendingEmail(null);
+            setVerificationCode('');
+        } catch (err) {
+            setError(err?.message || t('editProfile.emailChangeCancelError'));
         } finally {
             setSaving(false);
         }
@@ -98,6 +135,47 @@ export default function EditProfilePage() {
                     maxLength={20}
                     required
                 />
+                {form.email.trim().toLowerCase() !== user.email.toLowerCase() && (
+                    <Input
+                        className="mt-4"
+                        label={t('editProfile.currentPasswordForEmail')}
+                        type="password"
+                        name="currentPasswordForEmail"
+                        autoComplete="current-password"
+                        value={currentPassword}
+                        onChange={(event) => setCurrentPassword(event.target.value)}
+                        hint={t('editProfile.currentPasswordForEmailHint')}
+                        required
+                    />
+                )}
+                {pendingEmail && (
+                    <div className="mt-5 rounded-xl border border-primary/20 bg-primary-50/50 p-4 dark:bg-primary-700/10">
+                        <p className="text-sm font-bold">{t('editProfile.emailChangePending')}</p>
+                        <p className="mt-1 text-xs text-[color:var(--color-ink-soft)]">{t('editProfile.emailChangeSentTo')} {pendingEmail}</p>
+                        <Input
+                            className="mt-4"
+                            label={t('editProfile.emailChangeCode')}
+                            name="emailChangeCode"
+                            inputMode="numeric"
+                            pattern="[0-9]{6}"
+                            minLength={6}
+                            maxLength={6}
+                            value={verificationCode}
+                            onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                            onKeyDown={(event) => {
+                                if (event.key === 'Enter') {
+                                    event.preventDefault();
+                                    if (!saving && verificationCode.length === 6) handleVerifyEmailChange();
+                                }
+                            }}
+                            required
+                        />
+                        <div className="mt-4 flex flex-wrap gap-3">
+                            <Button type="button" size="sm" disabled={saving || verificationCode.length !== 6} onClick={handleVerifyEmailChange}>{saving ? t('common.loading') : t('editProfile.verifyNewEmail')}</Button>
+                            <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={handleCancelEmailChange}>{t('editProfile.cancelEmailChange')}</Button>
+                        </div>
+                    </div>
+                )}
                 </section>
 
                 <section className="border-t border-[color:var(--color-border)] pt-6">
