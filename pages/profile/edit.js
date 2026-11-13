@@ -135,19 +135,31 @@ export default function EditProfilePage() {
                     maxLength={20}
                     required
                 />
-                {form.email.trim().toLowerCase() !== user.email.toLowerCase() && (
-                    <Input
-                        className="mt-4"
-                        label={t('editProfile.currentPasswordForEmail')}
-                        type="password"
-                        name="currentPasswordForEmail"
-                        autoComplete="current-password"
-                        value={currentPassword}
-                        onChange={(event) => setCurrentPassword(event.target.value)}
-                        hint={t('editProfile.currentPasswordForEmailHint')}
-                        required
-                    />
-                )}
+                </section>
+
+                <section className="border-t border-[color:var(--color-border)] pt-6">
+                <div className="mb-4 flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-50 text-primary dark:bg-primary-700/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6" strokeLinecap="round" strokeLinejoin="round"/></svg></span><div><h2 className="font-extrabold">{t('editProfile.contact')}</h2><p className="text-xs text-[color:var(--color-ink-mute)]">{t('editProfile.contactHint')}</p></div></div>
+                <Input
+                    label={t('editProfile.email')}
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={update('email')}
+                    hint={t('editProfile.emailHint')}
+                    required
+                />
+                <Input
+                    className="mt-4"
+                    label={t('editProfile.currentPasswordForEmail')}
+                    type="password"
+                    name="currentPasswordForEmail"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(event) => setCurrentPassword(event.target.value)}
+                    hint={t('editProfile.currentPasswordForEmailHint')}
+                    required={form.email.trim().toLowerCase() !== user.email.toLowerCase()}
+                />
                 {pendingEmail && (
                     <div className="mt-5 rounded-xl border border-primary/20 bg-primary-50/50 p-4 dark:bg-primary-700/10">
                         <p className="text-sm font-bold">{t('editProfile.emailChangePending')}</p>
@@ -176,20 +188,6 @@ export default function EditProfilePage() {
                         </div>
                     </div>
                 )}
-                </section>
-
-                <section className="border-t border-[color:var(--color-border)] pt-6">
-                <div className="mb-4 flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-50 text-primary dark:bg-primary-700/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6" strokeLinecap="round" strokeLinejoin="round"/></svg></span><div><h2 className="font-extrabold">{t('editProfile.contact')}</h2><p className="text-xs text-[color:var(--color-ink-mute)]">{t('editProfile.contactHint')}</p></div></div>
-                <Input
-                    label={t('editProfile.email')}
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    value={form.email}
-                    onChange={update('email')}
-                    hint={t('editProfile.emailHint')}
-                    required
-                />
                 </section>
 
                 <section className="border-t border-[color:var(--color-border)] pt-6">
