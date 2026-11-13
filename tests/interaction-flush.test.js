@@ -28,6 +28,7 @@ describe('interaction queue flushing', () => {
         vi.restoreAllMocks();
         vi.resetModules();
         delete globalThis.window;
+        delete globalThis.document;
         delete globalThis.fetch;
     });
 
@@ -77,5 +78,30 @@ describe('interaction queue flushing', () => {
         secondResponse.resolve({ ok: true });
         await Promise.all([firstFlush, logoutFlush]);
         expect(storage.getItem(key)).toBeNull();
+    });
+
+    it('persists an original-source click immediately', async () => {
+        const userId = 24;
+        const storage = createStorage();
+        globalThis.window = {
+            localStorage: storage,
+            setTimeout: vi.fn(() => 1),
+            addEventListener: vi.fn(),
+        };
+        globalThis.document = {
+            addEventListener: vi.fn(),
+            visibilityState: 'visible',
+        };
+        globalThis.fetch = vi.fn().mockResolvedValue({ ok: true });
+
+        const { postClick } = await import('../services/interactions');
+        await postClick({ newsId: 980, userId });
+
+        expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+        const payload = JSON.parse(globalThis.fetch.mock.calls[0][1].body);
+        expect(payload.events).toEqual([
+            expect.objectContaining({ type: 'click', newsId: 980 }),
+        ]);
+        expect(storage.getItem(`kenta:interaction-queue:${userId}`)).toBeNull();
     });
 });

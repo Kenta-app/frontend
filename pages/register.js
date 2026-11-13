@@ -9,6 +9,7 @@ import Select from '../components/ui/Select';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { PRIVACY_POLICY_VERSION, TERMS_VERSION } from '../lib/legal';
+import { isStrongPassword, isValidUsername } from '../lib/accountValidation';
 
 const MAX_BIRTH_DATE = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
@@ -32,6 +33,14 @@ export default function RegisterPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError(null);
+        if (!isValidUsername(form.username)) {
+            setError(t('auth.register.usernameInvalid'));
+            return;
+        }
+        if (!isStrongPassword(form.password)) {
+            setError(t('auth.register.passwordInvalid'));
+            return;
+        }
         if (form.password !== form.confirm) {
             setError(t('auth.register.passwordMismatch'));
             return;
@@ -83,6 +92,8 @@ export default function RegisterPage() {
                             placeholder={t('editProfile.usernameHint')}
                             value={form.username}
                             onChange={(e) => setForm({ ...form, username: e.target.value })}
+                            minLength={3}
+                            maxLength={20}
                             required
                         />
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -126,6 +137,8 @@ export default function RegisterPage() {
                             hint={t('auth.register.passwordHint')}
                             value={form.password}
                             onChange={(e) => setForm({ ...form, password: e.target.value })}
+                            minLength={8}
+                            maxLength={128}
                             required
                         />
                         <Input

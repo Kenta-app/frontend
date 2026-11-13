@@ -8,6 +8,7 @@ import Button from '../../components/ui/Button';
 import Avatar from '../../components/ui/Avatar';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../context/I18nContext';
+import { isValidUsername } from '../../lib/accountValidation';
 
 export default function EditProfilePage() {
     const router = useRouter();
@@ -36,6 +37,10 @@ export default function EditProfilePage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!isValidUsername(form.username)) {
+            setError(t('auth.register.usernameInvalid'));
+            return;
+        }
         setSaving(true);
         setError(null);
         try {
@@ -89,6 +94,9 @@ export default function EditProfilePage() {
                     value={form.username}
                     onChange={update('username')}
                     hint={t('editProfile.usernameHint')}
+                    minLength={3}
+                    maxLength={20}
+                    required
                 />
                 </section>
 
@@ -100,9 +108,9 @@ export default function EditProfilePage() {
                     name="email"
                     autoComplete="email"
                     value={form.email}
-                    readOnly
-                    disabled
+                    onChange={update('email')}
                     hint={t('editProfile.emailHint')}
+                    required
                 />
                 </section>
 
@@ -137,7 +145,7 @@ export default function EditProfilePage() {
                         type="button"
                         variant="outline"
                         size="md"
-                        onClick={() => router.back()}
+                        onClick={() => router.push('/profile')}
                     >
                         {t('common.cancel')}
                     </Button>

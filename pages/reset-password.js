@@ -7,6 +7,7 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import { useI18n } from '../context/I18nContext';
 import { apiResetPassword } from '../services/api';
+import { isStrongPassword } from '../lib/accountValidation';
 
 export default function ResetPasswordPage() {
     const { t } = useI18n();
@@ -32,6 +33,10 @@ export default function ResetPasswordPage() {
         }
         if (passwords.next !== passwords.confirm) {
             setError(t('auth.register.passwordMismatch'));
+            return;
+        }
+        if (!isStrongPassword(passwords.next)) {
+            setError(t('auth.register.passwordInvalid'));
             return;
         }
         setLoading(true);
@@ -75,6 +80,7 @@ export default function ResetPasswordPage() {
                                 autoComplete="new-password"
                                 minLength={8}
                                 maxLength={128}
+                                hint={t('auth.register.passwordHint')}
                                 value={passwords.next}
                                 onChange={(event) => setPasswords((value) => ({ ...value, next: event.target.value }))}
                                 required

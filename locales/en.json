@@ -69,6 +69,8 @@
       "password": "Password",
       "confirm": "Confirm password",
       "passwordHint": "Minimum 8 characters, with uppercase, numbers and symbols",
+      "usernameInvalid": "The username must be 3 to 20 characters and contain only letters, numbers and dashes",
+      "passwordInvalid": "The password must be 8 to 128 characters and include an uppercase letter, a number and a symbol, with no spaces",
       "passwordMismatch": "Passwords do not match",
       "terms": "I accept the",
       "termsLink": "Terms of Service",
@@ -302,8 +304,10 @@
     "languageDesc": "Select your preferred language",
     "account": "ACCOUNT",
     "deleteAccount": "Permanently Delete Account",
-    "deleteAccountDesc": "Deletion requires a verification procedure that is not yet implemented.",
-    "deleteAccountUnavailable": "Account deletion is not yet available in the app.",
+    "deleteAccountDesc": "Permanently delete your account and its associated data.",
+    "deleteAccountWarning": "This action cannot be undone. Confirm your password before continuing.",
+    "deleteAccountConfirm": "I understand that my account and associated data will be permanently deleted.",
+    "deleteAccountError": "We could not delete the account. Check your password and try again.",
     "languages": { "es": "Spanish", "en": "English" }
   },
   "badges": {

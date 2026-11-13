@@ -244,7 +244,9 @@ export function postView({ newsId, timeSpentSec, eventId, userId }) {
 export function postClick({ newsId, userId }) {
     const id = Number(newsId);
     if (!Number.isFinite(id)) return Promise.resolve();
-    return enqueueInteraction({ type: 'click', newsId: id }, userId);
+    const uid = userId ?? getAuthUserId();
+    return enqueueInteraction({ type: 'click', newsId: id }, uid)
+        .then(() => flushInteractionQueue({ userId: uid, keepalive: true }));
 }
 
 // click en noticia del feed para abrir detalle

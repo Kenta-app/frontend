@@ -9,6 +9,7 @@ import { apiChangePassword } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
+import { isStrongPassword } from '../lib/accountValidation';
 
 function Section({ title, desc, icon, children }) {
     return (
@@ -42,12 +43,17 @@ export default function SettingsPage() {
     const router = useRouter();
     const { t, locale, setLocale } = useI18n();
     const { theme, toggleTheme } = useTheme();
-    const { user, loading } = useAuth();
+    const { user, loading, deleteAccount } = useAuth();
     const [showPasswordForm, setShowPasswordForm] = useState(false);
     const [passwords, setPasswords] = useState({ current: '', next: '', confirm: '' });
     const [passwordBusy, setPasswordBusy] = useState(false);
     const [passwordError, setPasswordError] = useState('');
     const [passwordSuccess, setPasswordSuccess] = useState(false);
+    const [showDeleteForm, setShowDeleteForm] = useState(false);
+    const [deletePassword, setDeletePassword] = useState('');
+    const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+    const [deleteBusy, setDeleteBusy] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
 
     useEffect(() => {
         if (!loading && !user) router.replace('/login');
@@ -63,6 +69,10 @@ export default function SettingsPage() {
             setPasswordError(t('auth.register.passwordMismatch'));
             return;
         }
+        if (!isStrongPassword(passwords.next)) {
+            setPasswordError(t('auth.register.passwordInvalid'));
+            return;
+        }
         setPasswordBusy(true);
         try {
             await apiChangePassword({ currentPassword: passwords.current, newPassword: passwords.next });
@@ -73,6 +83,21 @@ export default function SettingsPage() {
             setPasswordError(err?.message || 'Error');
         } finally {
             setPasswordBusy(false);
+        }
+    };
+
+    const handleDeleteAccount = async (event) => {
+        event.preventDefault();
+        if (!deleteConfirmed) return;
+        setDeleteBusy(true);
+        setDeleteError('');
+        try {
+            await deleteAccount({ currentPassword: deletePassword });
+            await router.replace('/');
+        } catch (err) {
+            setDeleteError(err?.message || t('settings.deleteAccountError'));
+        } finally {
+            setDeleteBusy(false);
         }
     };
 
@@ -107,7 +132,7 @@ export default function SettingsPage() {
                     {passwordSuccess && <p role="status" className="py-3 text-sm text-success">{t('settings.passwordChanged')}</p>}
                     {showPasswordForm && <form onSubmit={handlePasswordChange} className="flex flex-col gap-4 py-5">
                         <Input label={t('settings.currentPassword')} type="password" name="currentPassword" autoComplete="current-password" value={passwords.current} onChange={(event) => setPasswords((value) => ({ ...value, current: event.target.value }))} required />
-                        <Input label={t('settings.newPassword')} type="password" name="newPassword" autoComplete="new-password" minLength={8} maxLength={128} value={passwords.next} onChange={(event) => setPasswords((value) => ({ ...value, next: event.target.value }))} required />
+                        <Input label={t('settings.newPassword')} type="password" name="newPassword" autoComplete="new-password" minLength={8} maxLength={128} hint={t('auth.register.passwordHint')} value={passwords.next} onChange={(event) => setPasswords((value) => ({ ...value, next: event.target.value }))} required />
                         <Input label={t('settings.confirmPassword')} type="password" name="confirmPassword" autoComplete="new-password" value={passwords.confirm} onChange={(event) => setPasswords((value) => ({ ...value, confirm: event.target.value }))} required />
                         {passwordError && <p role="alert" className="text-sm text-danger">{passwordError}</p>}
                         <Button type="submit" size="sm" disabled={passwordBusy} className="self-start">{passwordBusy ? t('common.loading') : t('settings.savePassword')}</Button>
@@ -144,8 +169,23 @@ export default function SettingsPage() {
                             <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-100 text-danger dark:bg-red-950/50"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4"><path d="M12 9v4m0 4h.01M10.3 4.4 2.5 18a1.3 1.3 0 0 0 1.1 2h16.8a1.3 1.3 0 0 0 1.1-2L13.7 4.4a2 2 0 0 0-3.4 0Z" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
                             <div><h2 className="text-sm font-extrabold text-[color:var(--color-ink)]">{t('settings.dangerZone')}</h2><p className="mt-1 max-w-xl text-xs leading-relaxed text-[color:var(--color-ink-soft)]">{t('settings.deleteAccountDesc')}</p></div>
                         </div>
-                        <span className="text-xs font-semibold text-[color:var(--color-ink-soft)]">{t('settings.deleteAccountUnavailable')}</span>
+                        <Button variant="outline" size="sm" onClick={() => { setShowDeleteForm((open) => !open); setDeleteError(''); }} aria-expanded={showDeleteForm} className="border-red-300 text-danger hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950/40">
+                            {t('settings.deleteAccountShort')}
+                        </Button>
                     </div>
+                    {showDeleteForm && <form onSubmit={handleDeleteAccount} className="mt-5 flex flex-col gap-4 border-t border-red-200 pt-5 dark:border-red-900">
+                        <p className="text-sm font-semibold text-danger">{t('settings.deleteAccountWarning')}</p>
+                        <Input label={t('settings.currentPassword')} type="password" name="deleteCurrentPassword" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} required />
+                        <label className="flex items-start gap-2 text-sm text-[color:var(--color-ink-soft)]">
+                            <input type="checkbox" className="mt-1 accent-red-600" checked={deleteConfirmed} onChange={(event) => setDeleteConfirmed(event.target.checked)} />
+                            <span>{t('settings.deleteAccountConfirm')}</span>
+                        </label>
+                        {deleteError && <p role="alert" className="text-sm text-danger">{deleteError}</p>}
+                        <div className="flex flex-wrap gap-3">
+                            <Button type="submit" size="sm" disabled={deleteBusy || !deleteConfirmed} className="bg-red-600 text-white hover:bg-red-700">{deleteBusy ? t('common.loading') : t('settings.deleteAccount')}</Button>
+                            <Button type="button" variant="ghost" size="sm" onClick={() => { setShowDeleteForm(false); setDeletePassword(''); setDeleteConfirmed(false); setDeleteError(''); }}>{t('common.cancel')}</Button>
+                        </div>
+                    </form>}
                 </section>
             </div>
         </Layout>

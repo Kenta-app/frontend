@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { apiGetCurrentUser, apiLogin, apiLogout, apiRegister, apiUpdateProfile, apiVerifyEmail } from '../services/api';
+import { apiDeleteAccount, apiGetCurrentUser, apiLogin, apiLogout, apiRegister, apiUpdateProfile, apiVerifyEmail } from '../services/api';
 import { setAuthUserId } from '../lib/apiClient';
 import { isAdminRole, isModeratorRole } from '../lib/mappers/user';
 
@@ -13,6 +13,7 @@ const AuthContext = createContext({
     verifyEmail: async () => {},
     logout: () => {},
     updateProfile: async () => {},
+    deleteAccount: async () => {},
     isModerator: false,
     isAdmin: false,
     getUserId: () => null,
@@ -71,6 +72,12 @@ export function AuthProvider({ children }) {
         return updatedUser;
     }, [persist]);
 
+    const deleteAccount = useCallback(async ({ currentPassword }) => {
+        const userId = user?.userId ?? user?.id ?? null;
+        await apiDeleteAccount({ currentPassword, userId });
+        persist(null);
+    }, [persist, user]);
+
     const getUserId = useCallback(() => user?.userId ?? user?.id ?? null, [user]);
     const isModerator = isModeratorRole(user?.role);
     const isAdmin = isAdminRole(user?.role);
@@ -84,11 +91,12 @@ export function AuthProvider({ children }) {
             verifyEmail,
             logout,
             updateProfile,
+            deleteAccount,
             isModerator,
             isAdmin,
             getUserId,
         }),
-        [user, loading, login, register, verifyEmail, logout, updateProfile, isModerator, isAdmin, getUserId]
+        [user, loading, login, register, verifyEmail, logout, updateProfile, deleteAccount, isModerator, isAdmin, getUserId]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

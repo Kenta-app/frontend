@@ -67,17 +67,33 @@ export async function apiResetPassword({ token, newPassword }) {
     });
 }
 
-export async function apiUpdateProfile({ username, birthDate, gender }) {
+export async function apiUpdateProfile({ username, email, birthDate, gender }) {
     const data = await request('/auth/profile', {
         method: 'PATCH',
         auth: true,
         body: {
             username,
+            email,
             birthDate: birthDate || null,
             gender: gender || null,
         },
     });
     return mapUser(data);
+}
+
+export async function apiDeleteAccount({ currentPassword, userId }) {
+    finalizeInteractionTracking();
+    try {
+        await flushInteractionQueue({ userId, keepalive: true });
+    } catch {
+        // Telemetry must not prevent the account owner from deleting the account.
+    }
+    return request('/auth/account', {
+        method: 'DELETE',
+        auth: true,
+        userId,
+        body: { currentPassword },
+    });
 }
 
 export async function apiChangePassword({ currentPassword, newPassword }) {
